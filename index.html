@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星轮猎手 · 公开排行榜</title>
+<style>
+:root{--bg:#0a0616;--panel:#151027;--line:#352b5c;--gold:#ffd166;--cyan:#7df2ff;--pink:#ff9fb8;--txt:#f1eaff;--dim:#a99bd2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50% -10%,#2a1755 0%,#0a0616 62%) fixed;color:var(--txt);font-family:'PingFang SC','Noto Sans SC',system-ui,-apple-system,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:26px 14px 46px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand h1{margin:0;font-size:26px;letter-spacing:2px;background:linear-gradient(180deg,#fff6cf,#ffc94a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.brand p{margin:5px 0 0;font-size:11px;letter-spacing:3px;color:var(--dim);font-weight:800}
+.live{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 11px;border-radius:999px;border:1.5px solid #3f8a76;background:rgba(20,60,52,.55);color:#8dffb8;font-size:11px;font-weight:900}
+.live i{width:7px;height:7px;border-radius:50%;background:#7dffb0;box-shadow:0 0 8px #7dffb0;display:block}
+.banner{padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:linear-gradient(180deg,rgba(30,20,60,.85),rgba(15,10,32,.85));font-size:12px;line-height:1.7;color:#cfc3ef;margin-bottom:12px}
+.banner b{color:var(--gold)}
+.tabs{display:flex;gap:8px;margin:12px 0;position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(180deg,rgba(10,6,22,.95) 70%,rgba(10,6,22,0))}
+.tab{flex:1;padding:11px 4px;border-radius:13px;border:2px solid var(--line);background:rgba(24,16,48,.9);color:#bdb0e4;font-size:14px;font-weight:900;letter-spacing:.5px;cursor:pointer;font-family:inherit;transition:transform .12s,background .15s,border-color .15s}
+.tab small{display:block;font-size:8px;letter-spacing:1.5px;opacity:.7;margin-top:2px;font-weight:800}
+.tab.on{border-color:var(--gold);background:linear-gradient(180deg,#ffe392,#ffc13a);color:#2a1c04;box-shadow:0 4px 0 #a97820,0 0 22px rgba(255,200,80,.28);transform:translateY(-1px)}
+.tab:active{transform:translateY(2px)}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--dim);font-weight:700;margin:4px 2px 8px}
+.meta button{border:1.5px solid var(--line);background:#1a1234;color:#cdbcff;border-radius:10px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.list{display:flex;flex-direction:column;gap:7px}
+.card{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:15px;background:linear-gradient(180deg,rgba(27,19,54,.94),rgba(17,12,36,.94));border:1.5px solid var(--line);box-shadow:0 3px 0 rgba(4,2,12,.55)}
+.card.top1{border-color:#ffd166;background:linear-gradient(180deg,rgba(60,44,18,.9),rgba(26,18,34,.94))}
+.card.top2{border-color:#b7c6e8}
+.card.top3{border-color:#d69b6b}
+.card.me{border-color:#7df2ff;box-shadow:0 3px 0 rgba(4,2,12,.55),0 0 0 1.5px rgba(125,242,255,.35) inset}
+.rk{width:30px;text-align:center;font-size:16px;font-weight:900;color:#c8b9f2;flex:none}
+.ava{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 36% 30%,#3a2a6c,#1b1239);border:1.5px solid #4c3e82;font-size:18px;flex:none}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{display:block;margin-top:2px;font-size:10px;color:#9d90c4;font-weight:700}
+.sc{flex:none;text-align:right;font-size:17px;font-weight:900;color:#fff3c8;font-variant-numeric:tabular-nums}
+.sc small{display:block;font-size:8.5px;color:#b8a9de;font-weight:800;letter-spacing:1px}
+.empty{padding:34px 12px;text-align:center;color:var(--dim);font-size:13px;border:1.5px dashed var(--line);border-radius:16px;line-height:1.8}
+.foot{margin-top:20px;text-align:center;font-size:10.5px;line-height:1.8;color:#7d70a6}
+.foot a{color:#9fe8ff;text-decoration:none}
+@media(max-width:380px){.brand h1{font-size:22px}.tab{font-size:12.5px}.sc{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="brand"><h1>🏆 星轮猎手 · 公开排行榜</h1><p>STARWHEEL HUNTER · PUBLIC LEADERBOARD</p></div>
+    <div class="live"><i></i>GITHUB LIVE</div>
+  </div>
+  <div class="banner">打开游戏链接游玩即可自动上榜；每位玩家在每个榜只保留<b>历史最高</b>一条，低记录不计入也不覆盖。数据每 5 分钟从公开成绩自动同步到 GitHub 并展示在这里。</div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-board="stage">最强玩家<small>TOP HUNTER · 关卡</small></button>
+    <button class="tab" data-board="profit">赌王<small>CASINO KING · 盈利</small></button>
+    <button class="tab" data-board="power">战神<small>WAR GOD · 战力</small></button>
+  </div>
+  <div class="meta"><span id="meta">读取 GitHub 榜单中…</span><button id="reload">↻ 刷新</button></div>
+  <div class="list" id="list"><div class="empty">加载中…</div></div>
+  <div class="foot">数据来源：GitHub 仓库 <a href="https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard">nanj3504-dotcom/StarwheelHunter-Leaderboard</a><br>自动同步由 GitHub Actions 驱动 · 仅供《星轮猎手》玩家查看</div>
+</div>
+<script>
+(function(){
+  var board='stage', data=null;
+  var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'CASINO KING',power:'WAR GOD'};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fmtTime(s){ if(!s) return ''; var d=new Date(s); if(isNaN(d)) return s; function p(n){return (n<10?'0':'')+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+  function rank(records,key){
+    var best={};
+    (records||[]).forEach(function(e){ if(!e||!e.n) return; var v=+e[key]||0; if(v<=0) return; var cur=best[e.n]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[e.n]=o; } });
+    return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0));}).slice(0,60);
+  }
+  function render(){
+    var list=document.getElementById('list'), meta=document.getElementById('meta');
+    if(!data){ list.innerHTML='<div class="empty">暂无榜单数据</div>'; return; }
+    var arr=rank(data.records,KEY[board]);
+    var total=Array.isArray(data.records)?data.records.length:(data.count||0);
+    meta.textContent='已同步 '+total+' 条成绩 · 更新于 '+(fmtTime(data.updatedAt)||'未知');
+    if(!arr.length){ list.innerHTML='<div class="empty">这个榜还没有玩家上榜<br>去游戏里打出第一条记录吧！</div>'; return; }
+    var html='';
+    arr.forEach(function(e,i){
+      var v=e[KEY[board]]||0;
+      var md=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+      var ava=i===0?'👑':i===1?'🧙':i===2?'🧝':'🧌';
+      var sub=board==='stage' ? ((e.w?'🏆 ':'☠ ')+'· 🏔 '+(e.t||0)+' 重 · ⏱ '+String(Math.floor((e.d||0)/60)).padStart(2,'0')+':'+String((e.d||0)%60).padStart(2,'0')) : SUB[board];
+      html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+md+'</div><div class="ava">'+ava+'</div><div class="nm"><b>'+esc(e.n)+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
+    });
+    list.innerHTML=html;
+  }
+  function load(){
+    var meta=document.getElementById('meta'); meta.textContent='读取 GitHub 榜单中…';
+    fetch('./data/leaderboard.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(j){ data=j; render(); }).catch(function(e){ meta.textContent='读取失败：'+(e&&e.message||e)+'（稍后重试）'; if(!data) document.getElementById('list').innerHTML='<div class="empty">榜单加载失败，请点击刷新重试</div>'; });
+  }
+  document.getElementById('tabs').addEventListener('click',function(e){ var b=e.target.closest('.tab'); if(!b) return; board=b.getAttribute('data-board'); Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b);}); render(); });
+  document.getElementById('reload').addEventListener('click',load);
+  load(); setInterval(load,30000);
+})();
+</script>
+</body>
+</html>
