@@ -69,14 +69,21 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   function p2(n){return (n<10?'0':'')+n;}
   function fmtTime(s){ if(!s) return ''; var d=new Date(s); if(isNaN(d)) return s; return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
   function fmtShort(ts){ if(!ts) return '—'; var d=new Date(ts); if(isNaN(d)) return '—'; return p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
+  function pkey(e){
+    if(!e||!e.n) return '';
+    if(e.cid) return 'c:'+e.cid;
+    if(typeof e.u==='number' && e.u>=0) return 'u:'+e.u;
+    return 'n:'+String(e.n);
+  }
   function rank(records,key){
     var best={};
-    (records||[]).forEach(function(e){ if(!e||!e.n) return; var v=+e[key]||0; if(v<=0) return; var cur=best[e.n]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[e.n]=o; } });
-    return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0));}).slice(0,60);
+    (records||[]).forEach(function(e){ if(!e||!e.n) return; var v=+e[key]||0; if(v<=0) return; var pk=pkey(e), cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
+    return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0))||((typeof a.u==='number'?a.u:1e12)-(typeof b.u==='number'?b.u:1e12));}).slice(0,60);
   }
   function players(records){
-    var m={}; (records||[]).forEach(function(e){ if(e&&e.n) m[e.n]=1; }); return Object.keys(m).length;
+    var m={}; (records||[]).forEach(function(e){ var k=pkey(e); if(k) m[k]=1; }); return Object.keys(m).length;
   }
+  function uidSub(e){ return (typeof e.u==='number'&&e.u>=0)?('🆔 UID '+e.u+' · '):('🆔 UID … · '); }
   function render(){
     var list=document.getElementById('list'), meta=document.getElementById('meta');
     if(!data){ list.innerHTML='<div class="empty">暂无榜单数据</div>'; return; }
@@ -88,7 +95,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
       arr=records.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).slice(0,40);
       if(!arr.length){ list.innerHTML='<div class="empty">还没有玩家记录<br>去游戏里打出第一条成绩吧！</div>'; return; }
       arr.forEach(function(e,i){
-        var sub='🏔 '+(e.f||0)+' 关 · 💰 '+(e.p||0)+' 筹码 · ⚔ '+(e.pw||0)+' 战力';
+        var sub=uidSub(e)+'🏔 '+(e.f||0)+' 关 · 💰 '+(e.p||0)+' 筹码 · ⚔ '+(e.pw||0)+' 战力';
         html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+(i+1)+'</div><div class="ava">🎲</div><div class="nm"><b>'+esc(dispName(e.n))+'</b><small>'+sub+'</small></div><div class="sc" style="font-size:13px">'+fmtShort(e.ts)+'<small>RECENT</small></div></div>';
       });
       list.innerHTML=html; return;
@@ -99,7 +106,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
       var v=e[KEY[board]]||0;
       var md=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
       var ava=i===0?'👑':i===1?'🧙':i===2?'🧝':'🧌';
-      var sub=board==='stage' ? ((e.w?'🏆 ':'☠ ')+'· 🏔 '+(e.t||0)+' 重 · ⏱ '+p2(Math.floor((e.d||0)/60))+':'+p2((e.d||0)%60)) : SUB[board];
+      var sub=uidSub(e)+(board==='stage' ? ((e.w?'🏆 ':'☠ ')+'· 🏔 '+(e.t||0)+' 重 · ⏱ '+p2(Math.floor((e.d||0)/60))+':'+p2((e.d||0)%60)) : SUB[board]);
       html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+md+'</div><div class="ava">'+ava+'</div><div class="nm"><b>'+esc(dispName(e.n))+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
     });
     list.innerHTML=html;

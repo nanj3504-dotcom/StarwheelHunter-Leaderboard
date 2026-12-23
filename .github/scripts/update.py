@@ -8,6 +8,8 @@ HOSTS = ['https://ntfy.envs.net', 'https://ntfy.mzte.de']
 IGNORE_TS = {1797950077560,1797950081665,1797950093760,1797950097432,1797950106706,1797950111802,1797950175632,1797950188559,1797950195498}
 TRIAL_LEN = 3
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+UID_FILE = os.path.join(ROOT, 'data', 'uids.json')
+CID_RE = re.compile(r'^[A-Za-z0-9_\-]{6,40}$')
 
 def fetch(host):
     req = urllib.request.Request(host + '/' + TOPIC + '/json?poll=1&since=all', headers={'User-Agent': 'StarwheelHunter-Leaderboard/1.0', 'Cache-Control': 'no-cache'})
@@ -29,7 +31,7 @@ def parse(lines):
         if ts in IGNORE_TS: continue
         n = str(d.get('n') or '').strip()[:12]
         if not n: continue
-        # v70.1：f 改为累计通关关卡总数（不再按单局 3 幕截断）；旧记录用重数 t×3 还原下限
+        # v70.2：f 是累计通关关卡总数（旧记录用重数 t×3 还原下限）
         _f = max(0, min(9999, int(d.get('f') or 0)))
         _t = max(0, min(3333, int(d.get('t') or 0)))
         f = max(_f, min(9999, _t * TRIAL_LEN))
@@ -38,6 +40,19 @@ def parse(lines):
         rec = {'v': 3 if d.get('v') == 3 else 2, 'n': n, 'f': f, 'p': p, 'pw': pw,
                't': _t, 'w': 1 if d.get('w') else 0,
                'd': max(0, int(d.get('d') or 0)), 'k': max(0, int(d.get('k') or 0)), 'ts': ts}
+        cid = str(d.get('cid') or '').strip()
+        if cid and (cid.startswith('legacy:') or not CID_RE.match(cid)): cid = ''
+        if cid: rec['cid'] = cid
+        if d.get('u') is not None:
+            try:
+                u = int(d.get('u'))
+                if 0 <= u <= 999999999: rec['u'] = u
+            except Exception: pass
+        if d.get('reg'): rec['reg'] = 1
+        if d.get('claim'):
+            cl = filter_name(str(d.get('claim')).strip()[:12])
+            if cl: rec['claim'] = cl
+        if d.get('rename'): rec['rename'] = 1
         reps = d.get('replaces')
         if isinstance(reps, dict): reps = list(reps.keys())
         if isinstance(reps, list):
@@ -86,17 +101,66 @@ def norm_name(n, renames):
         if cur == PENALTY_NAME: break
     return cur
 
+def rec_uid_key(e):
+    if isinstance(e.get('u'), int): return ('u', e['u'])
+    if e.get('cid'): return ('c', e['cid'])
+    return ('n', e.get('n'))
+
 def board(records, key):
     best = {}
     for e in records:
         v = e.get(key, 0)
         if v <= 0: continue
-        cur = best.get(e['n'])
+        k = rec_uid_key(e)
+        cur = best.get(k)
         if cur is None or v > cur.get(key, 0) or (v == cur.get(key, 0) and e.get('ts', 0) and e.get('ts', 0) < cur.get('ts', 0)):
-            best[e['n']] = e
+            best[k] = e
     arr = list(best.values())
-    arr.sort(key=lambda e: (-e.get(key, 0), -e.get('f', 0), -e.get('p', 0), e.get('ts', 0)))
+    arr.sort(key=lambda e: (-e.get(key, 0), -e.get('f', 0), -e.get('p', 0), e.get('ts', 0), e.get('u', 999999999)))
     return arr[:60]
+
+def load_registry():
+    reg = {}
+    try:
+        with open(UID_FILE, encoding='utf-8') as f: reg = json.load(f)
+    except Exception: reg = {}
+    if not isinstance(reg, dict): reg = {}
+    by = {}
+    used = set()
+    raw = reg.get('byCid') if isinstance(reg.get('byCid'), dict) else {}
+    for k, v in raw.items():
+        if not isinstance(k, str) or not k: continue
+        try: u = int(v)
+        except Exception: continue
+        if u < 0 or u > 999999999 or u in used: continue
+        by[k] = u; used.add(u)
+    try: nxt = int(reg.get('next') or 0)
+    except Exception: nxt = 0
+    if nxt < 0: nxt = 0
+    nxt = max(nxt, (max(by.values()) + 1) if by else 0)
+    claims = {}
+    rc = reg.get('legacyClaims') if isinstance(reg.get('legacyClaims'), dict) else {}
+    for k, v in rc.items():
+        nn = filter_name(str(k or '').strip()[:12]); vv = str(v or '')
+        if nn and CID_RE.match(vv): claims[nn] = vv
+    claim_at = {}
+    ra = reg.get('legacyClaimAt') if isinstance(reg.get('legacyClaimAt'), dict) else {}
+    for k, v in ra.items():
+        nn = filter_name(str(k or '').strip()[:12])
+        try: ts = int(v)
+        except Exception: continue
+        if nn: claim_at[nn] = max(0, ts)
+    return by, claims, claim_at, nxt
+
+def write_json_if_changed(path, obj):
+    new = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    old = ''
+    if os.path.exists(path):
+        try: old = open(path, encoding='utf-8').read()
+        except Exception: pass
+    if old.strip() != new:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f: f.write(new + '\n')
 
 def main():
     recs, errs = [], []
@@ -105,50 +169,103 @@ def main():
         except Exception as e: errs.append('%s: %s' % (h, e))
     if len(errs) == len(HOSTS):
         print('all hosts failed:', errs, file=sys.stderr)
-        # 保留已有数据，不以空数据覆盖
         old_path = os.path.join(ROOT, 'data', 'leaderboard.json')
         if os.path.exists(old_path):
             print('keep existing leaderboard.json'); return
         sys.exit(1)
-    # v69.9：收集改名映射（新名记录带 replaces 旧名列表）→ 旧记录也并入新名，一人只留一行
-    renames = {}
+    # 1) 旧客户端（无 cid）的改名映射仍按全局旧名归一，保证历史记录兼容
+    legacy_renames = {}
     for e in recs:
-        nn = filter_name(e.get('n'))
+        e['n'] = filter_name(e.get('n'))
+        if e.get('cid'): continue
         for old in e.get('replaces') or []:
             oo = filter_name(old)
-            if oo and nn and oo != nn and oo != PENALTY_NAME: renames[oo] = nn
-        e['n'] = filter_name(e.get('n'))
-    if renames:
-        for e in recs:
-            e['n'] = norm_name(e.get('n'), renames)
-        # 解析改名链（A→B, B→C → A→C）
-        for k in list(renames.keys()):
-            renames[k] = norm_name(renames[k], renames)
+            if oo and e['n'] and oo != e['n'] and oo != PENALTY_NAME: legacy_renames[oo] = e['n']
+    for e in recs:
+        if not e.get('cid'):
+            e['n'] = norm_name(e.get('n'), legacy_renames)
+    # 2) 旧版本没有 cid 的账号：按昵称归为 legacy:<name>，记录最早出现时间
+    legacy_names = {}
+    for e in recs:
+        if e.get('cid'): continue
+        key = 'legacy:' + e['n']
+        e['_legacy'] = e['n']
+        legacy_names[key] = min(legacy_names.get(key, 1 << 60), e.get('ts', 0) or 0)
+    byCid, legacyClaims, legacyClaimAt, nextUid = load_registry()
+    # 3) 新版账号首次登记时可认领同名旧账号（仅一个账号可认领；只合并认领时间之前的历史记录）
+    claim_recs = sorted([e for e in recs if e.get('cid') and e.get('claim')], key=lambda x: ((x.get('ts') or 0), x.get('cid') or ''))
+    for e in claim_recs:
+        cid = e['cid']; name = filter_name(e.get('claim') or '')
+        if not name or not cid: continue
+        oldkey = 'legacy:' + name
+        if oldkey not in legacy_names and name not in legacyClaims: continue
+        if name in legacyClaims and legacyClaims[name] != cid: continue
+        if name not in legacyClaims:
+            legacyClaims[name] = cid
+            legacyClaimAt[name] = max(0, int(e.get('ts') or 0))
+    # 4) 把已认领的 legacy uid 转移给认领账号（保持原有 0..N 编号不跳号）
+    for name, cid in list(legacyClaims.items()):
+        oldkey = 'legacy:' + name
+        if oldkey in byCid:
+            u = byCid.pop(oldkey)
+            if cid not in byCid: byCid[cid] = u
+    # 5) 计算每条记录的最终 cid（旧记录认领前并入认领账号；认领后旧客户端的新记录单独分桶，避免串号）
+    for e in recs:
+        cid = e.get('cid')
+        if not cid:
+            ln = e.get('_legacy') or e['n']
+            if ln in legacyClaims and (e.get('ts', 0) or 0) <= legacyClaimAt.get(ln, 1 << 60):
+                cid = legacyClaims[ln]
+            elif ln in legacyClaims:
+                cid = 'legacy-post:' + ln
+            else:
+                cid = 'legacy:' + ln
+        e['_cid'] = cid
+    # 6) 新账号按最早记录时间顺序依次分配 UID：0、1、2……
+    earliest = {}
+    for e in recs:
+        cid = e['_cid']; ts = e.get('ts', 0) or 0
+        if cid not in earliest or ts < earliest[cid]: earliest[cid] = ts
+    used_uids = set(byCid.values())
+    nextUid = max(nextUid, (max(used_uids) + 1) if used_uids else 0)
+    for cid in sorted([c for c in earliest if c not in byCid], key=lambda c: (earliest[c], c)):
+        while nextUid in used_uids: nextUid += 1
+        byCid[cid] = nextUid; used_uids.add(nextUid); nextUid += 1
+    # 7) 每个 UID 的显示名取该账号最新一条记录的名字（改名不影响同名其它账号）
+    cid_latest = {}
+    for e in sorted(recs, key=lambda x: ((x.get('ts') or 0), 1 if x.get('rename') else 0, 1 if x.get('reg') else 0)):
+        cid = e['_cid']; nn = filter_name(e.get('n'))
+        cur = cid_latest.get(cid)
+        if cur is None or (e.get('ts') or 0) >= cur[0]: cid_latest[cid] = (e.get('ts') or 0, nn)
+    # 8) 输出统一带 cid / u 的记录，按 UID 去重聚合，不再按昵称合并
     uniq, seen = [], set()
     for e in recs:
-        k = (e['n'], e['f'], e['p'], e['pw'], e['ts'])
+        cid = e['_cid']; u = int(byCid[cid])
+        n = cid_latest.get(cid, (0, e['n']))[1] or filter_name(e['n'])
+        out = {'v': 3 if e.get('v') == 3 else 2, 'n': n, 'f': int(e.get('f') or 0), 'p': int(e.get('p') or 0),
+               'pw': int(e.get('pw') or 0), 't': int(e.get('t') or 0), 'w': 1 if e.get('w') else 0,
+               'd': int(e.get('d') or 0), 'k': int(e.get('k') or 0), 'ts': int(e.get('ts') or 0),
+               'u': u, 'cid': cid}
+        k = (u, n, out['f'], out['p'], out['pw'], out['ts'])
         if k in seen: continue
-        seen.add(k); uniq.append(e)
+        seen.add(k); uniq.append(out)
     uniq.sort(key=lambda e: e.get('ts', 0))
     data = {
-        'schema': 1,
+        'schema': 2,
         'updatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         'topic': TOPIC,
         'ignoreTs': sorted(IGNORE_TS),
         'count': len(uniq),
+        'nextUid': nextUid,
+        'uids': {k: v for k, v in sorted(byCid.items(), key=lambda kv: kv[1])},
         'boards': {'stage': board(uniq, 'f'), 'profit': board(uniq, 'p'), 'power': board(uniq, 'pw')},
         'records': uniq[-2000:],
     }
-    path = os.path.join(ROOT, 'data', 'leaderboard.json')
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    old = ''
-    if os.path.exists(path):
-        try: old = open(path, encoding='utf-8').read()
-        except Exception: pass
-    new = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-    if old.strip() != new:
-        open(path, 'w', encoding='utf-8').write(new + '\n')
-    print('records=%d stage=%d profit=%d power=%d errs=%s' % (len(uniq), len(data['boards']['stage']), len(data['boards']['profit']), len(data['boards']['power']), errs))
+    write_json_if_changed(os.path.join(ROOT, 'data', 'leaderboard.json'), data)
+    reg_out = {'version': 1, 'next': nextUid, 'byCid': {k: v for k, v in sorted(byCid.items(), key=lambda kv: kv[1])},
+               'legacyClaims': legacyClaims, 'legacyClaimAt': legacyClaimAt}
+    write_json_if_changed(UID_FILE, reg_out)
+    print('records=%d stage=%d profit=%d power=%d uids=%d nextUid=%d errs=%s' % (len(uniq), len(data['boards']['stage']), len(data['boards']['profit']), len(data['boards']['power']), len(byCid), nextUid, errs))
 
 if __name__ == '__main__':
     main()
