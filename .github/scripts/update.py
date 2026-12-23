@@ -167,12 +167,22 @@ def main():
     for h in HOSTS:
         try: recs += parse(fetch(h))
         except Exception as e: errs.append('%s: %s' % (h, e))
+    old_path = os.path.join(ROOT, 'data', 'leaderboard.json')
     if len(errs) == len(HOSTS):
         print('all hosts failed:', errs, file=sys.stderr)
-        old_path = os.path.join(ROOT, 'data', 'leaderboard.json')
         if os.path.exists(old_path):
             print('keep existing leaderboard.json'); return
         sys.exit(1)
+    # 部分节点失败时，如果拉回的数据远少于现有榜单，视为不完整抓取，保留旧数据避免榜单/UID 回退
+    if errs and os.path.exists(old_path):
+        try:
+            with open(old_path, encoding='utf-8') as f: _old = json.load(f)
+            _old_n = len(_old.get('records') or []) or int(_old.get('count') or 0)
+            if _old_n >= 20 and len(recs) < _old_n * 0.8:
+                print('partial fetch records=%d < existing=%d errs=%s; keep existing leaderboard.json' % (len(recs), _old_n, errs))
+                return
+        except Exception:
+            pass
     # 1) 旧客户端（无 cid）的改名映射仍按全局旧名归一，保证历史记录兼容
     legacy_renames = {}
     for e in recs:
