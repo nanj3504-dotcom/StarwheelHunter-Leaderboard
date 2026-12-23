@@ -29,11 +29,14 @@ def parse(lines):
         if ts in IGNORE_TS: continue
         n = str(d.get('n') or '').strip()[:12]
         if not n: continue
-        f = max(0, min(TRIAL_LEN, int(d.get('f') or 0)))
+        # v70.1：f 改为累计通关关卡总数（不再按单局 3 幕截断）；旧记录用重数 t×3 还原下限
+        _f = max(0, min(9999, int(d.get('f') or 0)))
+        _t = max(0, min(3333, int(d.get('t') or 0)))
+        f = max(_f, min(9999, _t * TRIAL_LEN))
         p = max(0, int(d.get('p') or 0))
         pw = max(0, int(d.get('pw') or 0)) if d.get('v') == 3 else 0
         rec = {'v': 3 if d.get('v') == 3 else 2, 'n': n, 'f': f, 'p': p, 'pw': pw,
-               't': max(0, min(10, int(d.get('t') or 0))), 'w': 1 if d.get('w') else 0,
+               't': _t, 'w': 1 if d.get('w') else 0,
                'd': max(0, int(d.get('d') or 0)), 'k': max(0, int(d.get('k') or 0)), 'ts': ts}
         reps = d.get('replaces')
         if isinstance(reps, dict): reps = list(reps.keys())
