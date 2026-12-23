@@ -62,7 +62,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
 <script>
 (function(){
   var board='stage', data=null;
-  function dispName(n){ n=String(n||''); if(n.indexOf('建伟')>=0||n.indexOf('建偉')>=0) n='孙俊伟'; else if(/[建剑健舰见件简渐荐践鉴键箭监间减检拣捡柬茧俭剪坚兼肩艰奸尖][伟威维卫围违委尾纬伪巍唯惟韦炜玮娓萎畏喂慰苇为位味未胃谓尉蔚魏]/.test(n)||/jianwei/i.test(n.replace(/[^a-z0-9]/gi,''))) n='孙俊伟个🐔⑧'; if(n==='孙俊伟') n+='💩'; return n; }
+  function dispName(n){ n=String(n||''); if(n.indexOf('建伟')>=0||n.indexOf('建偉')>=0) n='孙俊伟'; else if(/[建剑健舰见件简渐荐践鉴键箭监间减检拣捡柬茧俭剪坚兼肩艰奸尖][伟威维卫围违委尾纬伪巍唯惟韦炜玮娓萎畏喂慰苇为位味未胃谓尉蔚魏薇微嵬闱沩]/.test(n)||/jianwei/i.test(n.replace(/[^a-z0-9]/gi,''))) n='孙俊伟个🐔⑧'; if(n==='孙俊伟') n+='💩'; return n; }
   var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'CASINO KING',power:'WAR GOD'};
   var RAW='https://raw.githubusercontent.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/main/data/leaderboard.json';
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
