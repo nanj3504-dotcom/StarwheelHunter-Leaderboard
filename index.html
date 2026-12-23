@@ -48,10 +48,10 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
     <div class="brand"><h1>🏆 星轮猎手 · 公开排行榜</h1><p>STARWHEEL HUNTER · PUBLIC LEADERBOARD</p></div>
     <div class="live"><i></i>GITHUB LIVE</div>
   </div>
-  <div class="banner">打开游戏链接游玩即可自动上榜；榜单展示<b>玩家名称</b>，后台仍按 <b>UID</b> 聚合同一账号（昵称重复或改名都不会互相覆盖）；每位玩家在每个榜只保留<b>历史最高</b>一条。若新玩家还没通关，会出现在「最新 / 赌王 / 战神」；「最强玩家」只统计已通关关卡数。公开成绩约每 20 秒同步到 GitHub，页面每 15 秒自动刷新。</div>
+  <div class="banner">打开游戏链接游玩即可自动上榜；榜单展示<b>玩家名称</b>，后台仍按 <b>UID</b> 聚合同一账号（昵称重复或改名都不会互相覆盖）；每位玩家在每个榜只保留<b>历史最高</b>一条。「赌王」统计<b>赌场累计净盈利</b>（筹码口径，含麻将胡了），输赢按真实净额累加。若新玩家还没通关，会出现在「最新 / 赌王 / 战神」；「最强玩家」只统计已通关关卡数。公开成绩约每 20 秒同步到 GitHub，页面每 15 秒自动刷新。</div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-board="stage">最强玩家<small>TOP HUNTER · 关卡</small></button>
-    <button class="tab" data-board="profit">赌王<small>CASINO KING · 盈利</small></button>
+    <button class="tab" data-board="profit">赌王<small>CASINO KING · 含麻将胡了</small></button>
     <button class="tab" data-board="power">战神<small>WAR GOD · 战力</small></button>
     <button class="tab" data-board="latest">最新<small>RECENT · 最近</small></button>
   </div>
@@ -85,7 +85,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   function players(records){
     var m={}; (records||[]).forEach(function(e){ var k=pkey(e); if(k) m[k]=1; }); return Object.keys(m).length;
   }
-  function uidSub(e){ return ''; }
+  function uidSub(e){ return (e && typeof e.u==='number' && e.u>=0) ? 'UID ' + e.u + ' · ' : ''; }
   function render(){
     var list=document.getElementById('list'), meta=document.getElementById('meta');
     if(!data){ list.innerHTML='<div class="empty">暂无榜单数据</div>'; return; }
