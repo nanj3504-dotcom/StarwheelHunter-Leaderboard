@@ -32,10 +32,30 @@ def parse(lines):
         f = max(0, min(TRIAL_LEN, int(d.get('f') or 0)))
         p = max(0, int(d.get('p') or 0))
         pw = max(0, int(d.get('pw') or 0)) if d.get('v') == 3 else 0
-        out.append({'v': 3 if d.get('v') == 3 else 2, 'n': n, 'f': f, 'p': p, 'pw': pw,
-                    't': max(0, min(10, int(d.get('t') or 0))), 'w': 1 if d.get('w') else 0,
-                    'd': max(0, int(d.get('d') or 0)), 'k': max(0, int(d.get('k') or 0)), 'ts': ts})
+        rec = {'v': 3 if d.get('v') == 3 else 2, 'n': n, 'f': f, 'p': p, 'pw': pw,
+               't': max(0, min(10, int(d.get('t') or 0))), 'w': 1 if d.get('w') else 0,
+               'd': max(0, int(d.get('d') or 0)), 'k': max(0, int(d.get('k') or 0)), 'ts': ts}
+        reps = d.get('replaces')
+        if isinstance(reps, dict): reps = list(reps.keys())
+        if isinstance(reps, list):
+            reps = [str(x).strip()[:12] for x in reps if str(x).strip()]
+            if reps: rec['replaces'] = reps
+        if d.get('from'): rec['replaces'] = list(dict.fromkeys((rec.get('replaces') or []) + [str(d.get('from')).strip()[:12]]))
+        out.append(rec)
     return out
+
+def filter_name(n):
+    n = str(n or '').strip()[:12]
+    if '建伟' in n: n = '孙俊伟'
+    return n
+
+def norm_name(n, renames):
+    cur = filter_name(n)
+    for _ in range(12):
+        nx = filter_name(renames.get(cur, cur))
+        if not nx or nx == cur: break
+        cur = nx
+    return cur
 
 def board(records, key):
     best = {}
@@ -61,6 +81,20 @@ def main():
         if os.path.exists(old_path):
             print('keep existing leaderboard.json'); return
         sys.exit(1)
+    # v69.9：收集改名映射（新名记录带 replaces 旧名列表）→ 旧记录也并入新名，一人只留一行
+    renames = {}
+    for e in recs:
+        nn = filter_name(e.get('n'))
+        for old in e.get('replaces') or []:
+            oo = filter_name(old)
+            if oo and nn and oo != nn: renames[oo] = nn
+        e['n'] = filter_name(e.get('n'))
+    if renames:
+        for e in recs:
+            e['n'] = norm_name(e.get('n'), renames)
+        # 解析改名链（A→B, B→C → A→C）
+        for k in list(renames.keys()):
+            renames[k] = norm_name(renames[k], renames)
     uniq, seen = [], set()
     for e in recs:
         k = (e['n'], e['f'], e['p'], e['pw'], e['ts'])

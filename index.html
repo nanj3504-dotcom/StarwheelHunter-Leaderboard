@@ -62,6 +62,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
 <script>
 (function(){
   var board='stage', data=null;
+  function dispName(n){ n=String(n||''); if(n.indexOf('建伟')>=0) n='孙俊伟'; if(n==='孙俊伟') n+='💩'; return n; }
   var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'CASINO KING',power:'WAR GOD'};
   var RAW='https://raw.githubusercontent.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/main/data/leaderboard.json';
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -88,7 +89,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
       if(!arr.length){ list.innerHTML='<div class="empty">还没有玩家记录<br>去游戏里打出第一条成绩吧！</div>'; return; }
       arr.forEach(function(e,i){
         var sub='🏔 '+(e.f||0)+' 关 · 💰 '+(e.p||0)+' 筹码 · ⚔ '+(e.pw||0)+' 战力';
-        html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+(i+1)+'</div><div class="ava">🎲</div><div class="nm"><b>'+esc(e.n)+'</b><small>'+sub+'</small></div><div class="sc" style="font-size:13px">'+fmtShort(e.ts)+'<small>RECENT</small></div></div>';
+        html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+(i+1)+'</div><div class="ava">🎲</div><div class="nm"><b>'+esc(dispName(e.n))+'</b><small>'+sub+'</small></div><div class="sc" style="font-size:13px">'+fmtShort(e.ts)+'<small>RECENT</small></div></div>';
       });
       list.innerHTML=html; return;
     }
@@ -99,7 +100,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
       var md=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
       var ava=i===0?'👑':i===1?'🧙':i===2?'🧝':'🧌';
       var sub=board==='stage' ? ((e.w?'🏆 ':'☠ ')+'· 🏔 '+(e.t||0)+' 重 · ⏱ '+p2(Math.floor((e.d||0)/60))+':'+p2((e.d||0)%60)) : SUB[board];
-      html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+md+'</div><div class="ava">'+ava+'</div><div class="nm"><b>'+esc(e.n)+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
+      html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+md+'</div><div class="ava">'+ava+'</div><div class="nm"><b>'+esc(dispName(e.n))+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
     });
     list.innerHTML=html;
   }
