@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 星轮猎手 · 公开排行榜同步脚本
 # 从公共消息通道拉取全量成绩 → 过滤测试脏数据 → 归并 v2/v3 → 生成 data/leaderboard.json 供 GitHub Pages / 游戏读取
-import json, os, re, sys, time, unicodedata, urllib.request
+import hashlib, json, os, re, sys, time, unicodedata, urllib.request
 
 TOPIC = 'xl6_lb_v2_r8m4t2q9w5x3'
 HOSTS = ['https://ntfy.envs.net', 'https://ntfy.mzte.de']
@@ -62,8 +62,16 @@ def parse(lines):
         out.append(rec)
     return out
 
-FORCED_NAME = '孙俊伟'
-PENALTY_NAME = '孙俊伟个🐔⑧'
+# v71.0：违规昵称统一为「违规昵称 + 六位数字」（同一账号/cid 稳定派生，旧惩罚名一并迁移）
+PENALTY_PREFIX = '违规昵称'
+PENALTY_OLD = ('孙俊伟', '孙俊伟个🐔⑧', '孙俊伟💩', '孙俊伟🐔⑧')
+def penalty_name(seed):
+    h = hashlib.sha1(('xl6-penalty:' + str(seed or '')).encode('utf-8')).hexdigest()
+    return PENALTY_PREFIX + str(100000 + int(h[:12], 16) % 900000)
+def is_penalty_name(n):
+    n = str(n or '').strip()
+    if re.fullmatch(r'违规昵称\d{6}', n): return True
+    return n in PENALTY_OLD
 JIAN_CHARS = '建剑健舰见件简渐荐践鉴键箭监间减检拣捡柬茧俭剪坚兼肩艰奸尖煎溅涧谏贱缄蒹搛戋笺缣鹣犍毽劒劍艦見簡漸薦踐鑑鍵監間減檢撿繭儉堅兼艱姦尖'
 WEI_CHARS = '伟威维卫围违委尾纬伪巍唯惟韦炜玮娓萎畏喂慰苇为位味未胃谓尉蔚魏薇微嵬闱沩偉維衛圍違緯偽韋煒瑋娓萎畏餵慰葦為位味未胃謂尉蔚魏'
 _TRANS = str.maketrans({'а':'a','в':'b','е':'e','к':'k','м':'m','н':'h','о':'o','р':'p','с':'c','т':'t','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','α':'a','β':'b','ε':'e','ι':'i','κ':'k','ν':'v','ο':'o','ρ':'p','τ':'t','υ':'u','χ':'x'})
@@ -84,21 +92,22 @@ def name_violation(raw):
     if lat in ('jw', 'jv'): return 'evade'
     return ''
 
-def filter_name(n):
+def filter_name(n, seed=None):
     n = str(n or '').strip()[:12]
+    if is_penalty_name(n):
+        return n if re.fullmatch(r'违规昵称\d{6}', n) else penalty_name(seed or n)
     k = name_violation(n)
-    if k == 'evade': return PENALTY_NAME
-    if k == 'literal': return FORCED_NAME
+    if k in ('evade', 'literal'): return penalty_name(seed or n)
     return n
 
 def norm_name(n, renames):
     cur = filter_name(n)
-    if cur == PENALTY_NAME: return cur
+    if is_penalty_name(cur): return cur
     for _ in range(12):
         nx = filter_name(renames.get(cur, cur))
         if not nx or nx == cur: break
         cur = nx
-        if cur == PENALTY_NAME: break
+        if is_penalty_name(cur): break
     return cur
 
 def rec_uid_key(e):
@@ -142,11 +151,12 @@ def load_registry():
     rc = reg.get('legacyClaims') if isinstance(reg.get('legacyClaims'), dict) else {}
     for k, v in rc.items():
         nn = filter_name(str(k or '').strip()[:12]); vv = str(v or '')
-        if nn and CID_RE.match(vv): claims[nn] = vv
+        if nn and not is_penalty_name(nn) and CID_RE.match(vv): claims[nn] = vv
     claim_at = {}
     ra = reg.get('legacyClaimAt') if isinstance(reg.get('legacyClaimAt'), dict) else {}
     for k, v in ra.items():
         nn = filter_name(str(k or '').strip()[:12])
+        if is_penalty_name(nn): continue
         try: ts = int(v)
         except Exception: continue
         if nn: claim_at[nn] = max(0, ts)
@@ -186,11 +196,11 @@ def main():
     # 1) 旧客户端（无 cid）的改名映射仍按全局旧名归一，保证历史记录兼容
     legacy_renames = {}
     for e in recs:
-        e['n'] = filter_name(e.get('n'))
+        e['n'] = filter_name(e.get('n'), e.get('cid') or e.get('n'))
         if e.get('cid'): continue
         for old in e.get('replaces') or []:
             oo = filter_name(old)
-            if oo and e['n'] and oo != e['n'] and oo != PENALTY_NAME: legacy_renames[oo] = e['n']
+            if oo and e['n'] and oo != e['n'] and not is_penalty_name(oo): legacy_renames[oo] = e['n']
     for e in recs:
         if not e.get('cid'):
             e['n'] = norm_name(e.get('n'), legacy_renames)
@@ -244,14 +254,14 @@ def main():
     # 7) 每个 UID 的显示名取该账号最新一条记录的名字（改名不影响同名其它账号）
     cid_latest = {}
     for e in sorted(recs, key=lambda x: ((x.get('ts') or 0), 1 if x.get('rename') else 0, 1 if x.get('reg') else 0)):
-        cid = e['_cid']; nn = filter_name(e.get('n'))
+        cid = e['_cid']; nn = filter_name(e.get('n'), cid)
         cur = cid_latest.get(cid)
         if cur is None or (e.get('ts') or 0) >= cur[0]: cid_latest[cid] = (e.get('ts') or 0, nn)
     # 8) 输出统一带 cid / u 的记录，按 UID 去重聚合，不再按昵称合并
     uniq, seen = [], set()
     for e in recs:
         cid = e['_cid']; u = int(byCid[cid])
-        n = cid_latest.get(cid, (0, e['n']))[1] or filter_name(e['n'])
+        n = cid_latest.get(cid, (0, e['n']))[1] or filter_name(e['n'], cid)
         out = {'v': 3 if e.get('v') == 3 else 2, 'n': n, 'f': int(e.get('f') or 0), 'p': int(e.get('p') or 0),
                'pw': int(e.get('pw') or 0), 't': int(e.get('t') or 0), 'w': 1 if e.get('w') else 0,
                'd': int(e.get('d') or 0), 'k': int(e.get('k') or 0), 'ts': int(e.get('ts') or 0),

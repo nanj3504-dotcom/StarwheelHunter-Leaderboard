@@ -48,7 +48,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
     <div class="brand"><h1>🏆 星轮猎手 · 公开排行榜</h1><p>STARWHEEL HUNTER · PUBLIC LEADERBOARD</p></div>
     <div class="live"><i></i>GITHUB LIVE</div>
   </div>
-  <div class="banner">打开游戏链接游玩即可自动上榜；每位玩家在每个榜只保留<b>历史最高</b>一条，低记录不计入也不覆盖。若新玩家还没通关，会出现在「最新 / 赌王 / 战神」；「最强玩家」只统计已通关关卡数。公开成绩约每 20 秒同步到 GitHub，页面每 15 秒自动刷新。</div>
+  <div class="banner">打开游戏链接游玩即可自动上榜；榜单只按 <b>UID</b> 展示与聚合（每个账号唯一：0、1、2……），同名或改名都不会互相覆盖；每位玩家在每个榜只保留<b>历史最高</b>一条。若新玩家还没通关，会出现在「最新 / 赌王 / 战神」；「最强玩家」只统计已通关关卡数。公开成绩约每 20 秒同步到 GitHub，页面每 15 秒自动刷新。</div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-board="stage">最强玩家<small>TOP HUNTER · 关卡</small></button>
     <button class="tab" data-board="profit">赌王<small>CASINO KING · 盈利</small></button>
@@ -62,7 +62,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
 <script>
 (function(){
   var board='stage', data=null;
-  function dispName(n){ n=String(n||''); if(n.indexOf('建伟')>=0||n.indexOf('建偉')>=0) n='孙俊伟'; else if(/[建剑健舰见件简渐荐践鉴键箭监间减检拣捡柬茧俭剪坚兼肩艰奸尖][伟威维卫围违委尾纬伪巍唯惟韦炜玮娓萎畏喂慰苇为位味未胃谓尉蔚魏薇微嵬闱沩]/.test(n)||/jianwei/i.test(n.replace(/[^a-z0-9]/gi,''))) n='孙俊伟个🐔⑧'; if(n==='孙俊伟') n+='💩'; return n; }
+  function uidTxt(e){ return (e && typeof e.u==='number' && e.u>=0) ? ('UID '+e.u) : 'UID …'; }
   var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'CASINO KING',power:'WAR GOD'};
   var RAW='https://raw.githubusercontent.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/main/data/leaderboard.json';
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -70,20 +70,20 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   function fmtTime(s){ if(!s) return ''; var d=new Date(s); if(isNaN(d)) return s; return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
   function fmtShort(ts){ if(!ts) return '—'; var d=new Date(ts); if(isNaN(d)) return '—'; return p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
   function pkey(e){
-    if(!e||!e.n) return '';
-    if(e.cid) return 'c:'+e.cid;
+    if(!e) return '';
     if(typeof e.u==='number' && e.u>=0) return 'u:'+e.u;
-    return 'n:'+String(e.n);
+    if(e.cid) return 'c:'+e.cid;
+    return 'n:'+String(e.n||'');
   }
   function rank(records,key){
     var best={};
-    (records||[]).forEach(function(e){ if(!e||!e.n) return; var v=+e[key]||0; if(v<=0) return; var pk=pkey(e), cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
+    (records||[]).forEach(function(e){ if(!e) return; var v=+e[key]||0; if(v<=0) return; var pk=pkey(e), cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
     return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0))||((typeof a.u==='number'?a.u:1e12)-(typeof b.u==='number'?b.u:1e12));}).slice(0,60);
   }
   function players(records){
     var m={}; (records||[]).forEach(function(e){ var k=pkey(e); if(k) m[k]=1; }); return Object.keys(m).length;
   }
-  function uidSub(e){ return (typeof e.u==='number'&&e.u>=0)?('🆔 UID '+e.u+' · '):('🆔 UID … · '); }
+  function uidSub(e){ return ''; }
   function render(){
     var list=document.getElementById('list'), meta=document.getElementById('meta');
     if(!data){ list.innerHTML='<div class="empty">暂无榜单数据</div>'; return; }
@@ -96,7 +96,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
       if(!arr.length){ list.innerHTML='<div class="empty">还没有玩家记录<br>去游戏里打出第一条成绩吧！</div>'; return; }
       arr.forEach(function(e,i){
         var sub=uidSub(e)+'🏔 '+(e.f||0)+' 关 · 💰 '+(e.p||0)+' 筹码 · ⚔ '+(e.pw||0)+' 战力';
-        html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+(i+1)+'</div><div class="ava">🎲</div><div class="nm"><b>'+esc(dispName(e.n))+'</b><small>'+sub+'</small></div><div class="sc" style="font-size:13px">'+fmtShort(e.ts)+'<small>RECENT</small></div></div>';
+        html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+(i+1)+'</div><div class="ava">🎲</div><div class="nm"><b>'+esc(uidTxt(e))+'</b><small>'+sub+'</small></div><div class="sc" style="font-size:13px">'+fmtShort(e.ts)+'<small>RECENT</small></div></div>';
       });
       list.innerHTML=html; return;
     }
@@ -107,7 +107,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
       var md=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
       var ava=i===0?'👑':i===1?'🧙':i===2?'🧝':'🧌';
       var sub=uidSub(e)+(board==='stage' ? ((e.w?'🏆 ':'☠ ')+'· 🏔 '+(e.t||0)+' 重 · ⏱ '+p2(Math.floor((e.d||0)/60))+':'+p2((e.d||0)%60)) : SUB[board]);
-      html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+md+'</div><div class="ava">'+ava+'</div><div class="nm"><b>'+esc(dispName(e.n))+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
+      html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+md+'</div><div class="ava">'+ava+'</div><div class="nm"><b>'+esc(uidTxt(e))+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
     });
     list.innerHTML=html;
   }
