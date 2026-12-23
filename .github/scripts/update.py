@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 星轮猎手 · 公开排行榜同步脚本
 # 从公共消息通道拉取全量成绩 → 过滤测试脏数据 → 归并 v2/v3 → 生成 data/leaderboard.json 供 GitHub Pages / 游戏读取
-import json, os, sys, time, urllib.request
+import json, os, re, sys, time, unicodedata, urllib.request
 
 TOPIC = 'xl6_lb_v2_r8m4t2q9w5x3'
 HOSTS = ['https://ntfy.envs.net', 'https://ntfy.mzte.de']
@@ -44,17 +44,43 @@ def parse(lines):
         out.append(rec)
     return out
 
+FORCED_NAME = '孙俊伟'
+PENALTY_NAME = '孙俊伟个🐔⑧'
+JIAN_CHARS = '建剑健舰见件简渐荐践鉴键箭监间减检拣捡柬茧俭剪坚兼肩艰奸尖煎溅涧谏贱劒劍艦見簡漸薦踐鑑鍵監間減檢撿繭儉堅兼艱姦尖'
+WEI_CHARS = '伟威维卫围违委尾纬伪巍唯惟韦炜玮娓萎畏喂慰苇为位味未胃谓尉蔚魏偉維衛圍違緯偽韋煒瑋娓萎畏餵慰葦為位味未胃謂尉蔚魏'
+_TRANS = str.maketrans({'а':'a','в':'b','е':'e','к':'k','м':'m','н':'h','о':'o','р':'p','с':'c','т':'t','у':'y','х':'x','і':'i','ј':'j','ѕ':'s','α':'a','β':'b','ε':'e','ι':'i','κ':'k','ν':'v','ο':'o','ρ':'p','τ':'t','υ':'u','χ':'x'})
+_SEP = re.compile(r"[\s\u200b-\u200f\u2060\ufeff·•・_\-—–.。,，、!！?？#*~'\"`|\\/()（）\[\]【】{}<>《》:：;；]")
+def name_violation(raw):
+    norm = unicodedata.normalize('NFKC', str(raw or '')).lower()
+    norm = ''.join(_TRANS.get(ch, ch) for ch in norm)
+    norm = _SEP.sub('', norm)
+    cjk = ''.join(ch for ch in norm if '\u3400' <= ch <= '\u9fff')
+    if '建伟' in cjk or '建偉' in cjk: return 'literal'
+    for i in range(len(cjk) - 1):
+        if cjk[i] in JIAN_CHARS and cjk[i + 1] in WEI_CHARS: return 'evade'
+    if re.search(r'(?:jian|jien|jan|jain)(?:wei|wai|way|vei|wey|伟|威|维|卫|围|违|偉|維|衛|圍|違)', norm): return 'evade'
+    if re.search(r'[建剑健舰见件简渐荐践鉴键箭监间减检拣捡柬茧俭剪坚兼肩艰奸尖](?:wei|wai|way|vei|wey)', norm): return 'evade'
+    lat = re.sub(r'[^a-z0-9@$]', '', norm)
+    lat = (lat.replace('1','i').replace('3','e').replace('4','a').replace('5','s').replace('7','t').replace('0','o').replace('@','a').replace('$','s'))
+    if re.search(r'(?:jianwei|jienwei|janwei|jainwei|jianwai|jianway|jianvei|jianwey|jianwee|jianewi|janeewi)', lat): return 'evade'
+    if lat in ('jw', 'jv'): return 'evade'
+    return ''
+
 def filter_name(n):
     n = str(n or '').strip()[:12]
-    if '建伟' in n: n = '孙俊伟'
+    k = name_violation(n)
+    if k == 'evade': return PENALTY_NAME
+    if k == 'literal': return FORCED_NAME
     return n
 
 def norm_name(n, renames):
     cur = filter_name(n)
+    if cur == PENALTY_NAME: return cur
     for _ in range(12):
         nx = filter_name(renames.get(cur, cur))
         if not nx or nx == cur: break
         cur = nx
+        if cur == PENALTY_NAME: break
     return cur
 
 def board(records, key):
@@ -87,7 +113,7 @@ def main():
         nn = filter_name(e.get('n'))
         for old in e.get('replaces') or []:
             oo = filter_name(old)
-            if oo and nn and oo != nn: renames[oo] = nn
+            if oo and nn and oo != nn and oo != PENALTY_NAME: renames[oo] = nn
         e['n'] = filter_name(e.get('n'))
     if renames:
         for e in recs:
