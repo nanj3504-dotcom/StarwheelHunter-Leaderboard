@@ -39,7 +39,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
 .empty{padding:34px 12px;text-align:center;color:var(--dim);font-size:13px;border:1.5px dashed var(--line);border-radius:16px;line-height:1.8}
 .foot{margin-top:20px;text-align:center;font-size:10.5px;line-height:1.8;color:#7d70a6}
 .foot a{color:#9fe8ff;text-decoration:none}
-@media(max-width:380px){.brand h1{font-size:22px}.tab{font-size:12.5px}.sc{font-size:15px}}
+@media(max-width:380px){.brand h1{font-size:22px}.tab{font-size:11.5px;padding:10px 2px}.tab small{letter-spacing:.5px}.sc{font-size:15px}}
 </style>
 </head>
 <body>
@@ -48,51 +48,81 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
     <div class="brand"><h1>🏆 星轮猎手 · 公开排行榜</h1><p>STARWHEEL HUNTER · PUBLIC LEADERBOARD</p></div>
     <div class="live"><i></i>GITHUB LIVE</div>
   </div>
-  <div class="banner">打开游戏链接游玩即可自动上榜；每位玩家在每个榜只保留<b>历史最高</b>一条，低记录不计入也不覆盖。数据每 5 分钟从公开成绩自动同步到 GitHub 并展示在这里。</div>
+  <div class="banner">打开游戏链接游玩即可自动上榜；每位玩家在每个榜只保留<b>历史最高</b>一条，低记录不计入也不覆盖。若新玩家还没通关，会出现在「最新 / 赌王 / 战神」；「最强玩家」只统计已通关关卡数。公开成绩约每 20 秒同步到 GitHub，页面每 15 秒自动刷新。</div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-board="stage">最强玩家<small>TOP HUNTER · 关卡</small></button>
     <button class="tab" data-board="profit">赌王<small>CASINO KING · 盈利</small></button>
     <button class="tab" data-board="power">战神<small>WAR GOD · 战力</small></button>
+    <button class="tab" data-board="latest">最新<small>RECENT · 最近</small></button>
   </div>
   <div class="meta"><span id="meta">读取 GitHub 榜单中…</span><button id="reload">↻ 刷新</button></div>
   <div class="list" id="list"><div class="empty">加载中…</div></div>
-  <div class="foot">数据来源：GitHub 仓库 <a href="https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard">nanj3504-dotcom/StarwheelHunter-Leaderboard</a><br>自动同步由 GitHub Actions 驱动 · 仅供《星轮猎手》玩家查看</div>
+  <div class="foot">数据来源：GitHub 仓库 <a href="https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard">nanj3504-dotcom/StarwheelHunter-Leaderboard</a><br>公开成绩自动同步至 GitHub 仓库 · 仅供《星轮猎手》玩家查看</div>
 </div>
 <script>
 (function(){
   var board='stage', data=null;
   var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'CASINO KING',power:'WAR GOD'};
+  var RAW='https://raw.githubusercontent.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/main/data/leaderboard.json';
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function fmtTime(s){ if(!s) return ''; var d=new Date(s); if(isNaN(d)) return s; function p(n){return (n<10?'0':'')+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+  function p2(n){return (n<10?'0':'')+n;}
+  function fmtTime(s){ if(!s) return ''; var d=new Date(s); if(isNaN(d)) return s; return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
+  function fmtShort(ts){ if(!ts) return '—'; var d=new Date(ts); if(isNaN(d)) return '—'; return p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
   function rank(records,key){
     var best={};
     (records||[]).forEach(function(e){ if(!e||!e.n) return; var v=+e[key]||0; if(v<=0) return; var cur=best[e.n]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[e.n]=o; } });
     return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0));}).slice(0,60);
   }
+  function players(records){
+    var m={}; (records||[]).forEach(function(e){ if(e&&e.n) m[e.n]=1; }); return Object.keys(m).length;
+  }
   function render(){
     var list=document.getElementById('list'), meta=document.getElementById('meta');
     if(!data){ list.innerHTML='<div class="empty">暂无榜单数据</div>'; return; }
-    var arr=rank(data.records,KEY[board]);
-    var total=Array.isArray(data.records)?data.records.length:(data.count||0);
-    meta.textContent='已同步 '+total+' 条成绩 · 更新于 '+(fmtTime(data.updatedAt)||'未知');
+    var records=Array.isArray(data.records)?data.records:[];
+    var nStage=rank(records,'f').length, nProfit=rank(records,'p').length, nPower=rank(records,'pw').length;
+    meta.innerHTML='<span>已同步 <b style="color:#ffd166">'+records.length+'</b> 条 · '+players(records)+' 名玩家 · 最强 '+nStage+' / 赌王 '+nProfit+' / 战神 '+nPower+'<br>更新于 '+esc(fmtTime(data.updatedAt)||'未知')+'</span>';
+    var arr, html='';
+    if(board==='latest'){
+      arr=records.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).slice(0,40);
+      if(!arr.length){ list.innerHTML='<div class="empty">还没有玩家记录<br>去游戏里打出第一条成绩吧！</div>'; return; }
+      arr.forEach(function(e,i){
+        var sub='🏔 '+(e.f||0)+' 关 · 💰 '+(e.p||0)+' 筹码 · ⚔ '+(e.pw||0)+' 战力';
+        html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+(i+1)+'</div><div class="ava">🎲</div><div class="nm"><b>'+esc(e.n)+'</b><small>'+sub+'</small></div><div class="sc" style="font-size:13px">'+fmtShort(e.ts)+'<small>RECENT</small></div></div>';
+      });
+      list.innerHTML=html; return;
+    }
+    arr=rank(records,KEY[board]);
     if(!arr.length){ list.innerHTML='<div class="empty">这个榜还没有玩家上榜<br>去游戏里打出第一条记录吧！</div>'; return; }
-    var html='';
     arr.forEach(function(e,i){
       var v=e[KEY[board]]||0;
       var md=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
       var ava=i===0?'👑':i===1?'🧙':i===2?'🧝':'🧌';
-      var sub=board==='stage' ? ((e.w?'🏆 ':'☠ ')+'· 🏔 '+(e.t||0)+' 重 · ⏱ '+String(Math.floor((e.d||0)/60)).padStart(2,'0')+':'+String((e.d||0)%60).padStart(2,'0')) : SUB[board];
+      var sub=board==='stage' ? ((e.w?'🏆 ':'☠ ')+'· 🏔 '+(e.t||0)+' 重 · ⏱ '+p2(Math.floor((e.d||0)/60))+':'+p2((e.d||0)%60)) : SUB[board];
       html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+md+'</div><div class="ava">'+ava+'</div><div class="nm"><b>'+esc(e.n)+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
     });
     list.innerHTML=html;
   }
+  function fetchJson(url,ms){
+    return new Promise(function(resolve,reject){
+      var ctl=window.AbortController?new AbortController():null, tm=null;
+      if(ctl) tm=setTimeout(function(){ try{ctl.abort();}catch(e){} }, ms||6000);
+      fetch(url,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(j){ if(tm) clearTimeout(tm); resolve(j); }).catch(function(e){ if(tm) clearTimeout(tm); reject(e); });
+    });
+  }
   function load(){
-    var meta=document.getElementById('meta'); meta.textContent='读取 GitHub 榜单中…';
-    fetch('./data/leaderboard.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(j){ data=j; render(); }).catch(function(e){ meta.textContent='读取失败：'+(e&&e.message||e)+'（稍后重试）'; if(!data) document.getElementById('list').innerHTML='<div class="empty">榜单加载失败，请点击刷新重试</div>'; });
+    var meta=document.getElementById('meta'); if(!data) meta.textContent='读取 GitHub 榜单中…';
+    fetchJson(RAW+'?t='+Date.now(),6000).then(function(j){ data=j; render(); }).catch(function(){
+      return fetchJson('./data/leaderboard.json?t='+Date.now(),6000).then(function(j){ data=j; render(); }).catch(function(e){
+        meta.textContent='读取失败：'+(e&&e.message||e)+'（稍后重试）';
+        if(!data) document.getElementById('list').innerHTML='<div class="empty">榜单加载失败，请点击刷新重试</div>';
+      });
+    });
   }
   document.getElementById('tabs').addEventListener('click',function(e){ var b=e.target.closest('.tab'); if(!b) return; board=b.getAttribute('data-board'); Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b);}); render(); });
   document.getElementById('reload').addEventListener('click',load);
-  load(); setInterval(load,30000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+  load(); setInterval(load,15000);
 })();
 </script>
 </body>
