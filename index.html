@@ -53,6 +53,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
     <button class="tab on" data-board="stage">最强玩家<small>TOP HUNTER · 关卡</small></button>
     <button class="tab" data-board="profit">赌王<small>今日榜 · 每日重置 · 前50</small></button>
     <button class="tab" data-board="power">战神<small>WAR GOD · 战力</small></button>
+    <button class="tab" data-board="forbes">福布斯<small>FORBES · 金币前50</small></button>
     <button class="tab" data-board="latest">最新<small>RECENT · 最近</small></button>
   </div>
   <div class="meta"><span id="meta">读取 GitHub 榜单中…</span><button id="reload">↻ 刷新</button></div>
@@ -65,13 +66,13 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   var PENALTY_OLD={'孙俊伟':1,'孙俊伟个🐔⑧':1,'孙俊伟💩':1,'孙俊伟🐔⑧':1};
   function penaltyName(e){ var seed=String((e&&(e.cid||e.n))||''), h=2166136261; for(var i=0;i<seed.length;i++){ h^=seed.charCodeAt(i); h=Math.imul(h,16777619); } return '违规昵称'+(100000+((h>>>0)%900000)); }
   function uidTxt(e){ if(e && e.n){ var n=String(e.n); if(PENALTY_OLD[n]) return penaltyName(e); return n; } return (e && typeof e.u==='number' && e.u>=0) ? ('玩家 '+e.u) : '无名猎手'; }
-  var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'今日赌场盈利 · 每日00:00重置 · 前50',power:'WAR GOD'};
+  var KEY={stage:'f',profit:'p',power:'pw',forbes:'g'}, UNIT={stage:'关卡',profit:'筹码',power:'战力',forbes:'金币'}, SUB={stage:'TOP HUNTER',profit:'今日赌场盈利 · 每日00:00重置 · 前50',power:'WAR GOD',forbes:'💰 金币总资产 · 实时前50 · 前十「大富豪」'};
   var RAW='https://raw.githubusercontent.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/main/data/leaderboard.json';
   // v81.0 紧急修复：公开页直接拉取公共通道的实时成绩并与 GitHub 历史快照合并，不再依赖每 5 分钟一次的 Actions 同步；
   // 与游戏/同步脚本共用同一份测试机器人 cid 黑名单，旧临时 UID(<100000) 不再展示为正式号。
   var TOPIC='xl6_lb_v2_r8m4t2q9w5x3', HOSTS=['https://ntfy.envs.net','https://ntfy.mzte.de'];
   var TEST_CIDS={'c3607095c18df448484':1,'c6c84fd6f73344d8c8a':1,'cc0c10e569a7a463caa':1,'c3c829ae9ee82478a9e':1,'cce11d1b01e8c4a3395':1,'c349d36aaeaa9492c85':1,'c06887b6e6c494ef988':1,'cc3e46b63f50d4b578c':1,'ca485770d8240471faa':1,'c28b17a1b35d04a94ba':1,'caa083ee80da54c098d':1,'c2ddabf810dc747ac8d':1,'c7470f7fcec5f4b88ae':1,'cc7d1beea60384aa48b':1,'c12292a91d73d420ebc':1,'cc838d920154c4819b8':1,'c316952befdb1443d8a':1,'c093504cdb2764a54b1':1,'cef7469019da84834aa':1,'cf89e7dfcbd964c2697':1,'cefa4ca850cfe46d3b6':1,'c2e7a063d409b443cae':1,'c2c0e1e9ded154877b8':1,'cc68ea78df20c4611bb':1,'cbcdd034464ac4c4898':1,'cebc8bfcd2b464ad8a9':1,'cc31f167223684349b5':1,'c4435c6c6ea6b44a497':1,'c5e30ee4423ef47e2ac':1,'c18cb3e3a060249159e':1,'ce6e66f4d288b4b858a':1,'legacy:闻鸢':1,'legacy:1212':1,'legacy:无名猎手':1,'legacy:甲':1,'legacy:乙':1,'legacy:丙':1,'legacy:A':1,'legacy:B':1,'legacy:星岚':1,'legacy:夜航':1};
-  function recSig(e){ return [e.cid||'', e.n||'', e.f|0, e.p|0, e.pw|0, e.t|0, e.w?1:0, e.d|0, e.k|0, e.ts|0].join('|'); }
+  function recSig(e){ return [e.cid||'', e.n||'', e.f|0, e.p|0, e.pw|0, e.t|0, e.w?1:0, e.d|0, e.k|0, e.ts|0, (e.g===undefined||e.g===null)?'':(e.g|0)].join('|'); }
   function parseLive(text){
     var out=[];
     String(text||'').split(/\r?\n/).forEach(function(line){
@@ -82,6 +83,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
       var n=String(d.n||'').trim().slice(0,12); if(!n) return; if(n==='诊断玩家'||n==='无名猎手') return;
       var rec={v:d.v, n:n, f:Math.max(0, d.f|0), p:Math.max(0, d.p|0), pw:d.v===3?Math.max(0, d.pw|0):0,
         t:Math.max(0, d.t|0), w:d.w?1:0, d:Math.max(0, d.d|0), k:Math.max(0, d.k|0), ts:+(d.ts||0)};
+      if(d.g!==null && d.g!==undefined && isFinite(+d.g)) rec.g=Math.max(0, Math.min(9999999999, Math.round(+d.g)));
       if(cid) rec.cid=cid;
       if(d.u!==null && d.u!==undefined && isFinite(+d.u)){ var u=Math.floor(+d.u); if(u>=0) rec.u=u; }
       out.push(rec);
@@ -128,10 +130,13 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   function bjDayStart(){ var now=new Date(); var bj=now.getTime()+8*3600*1000; var d=new Date(bj); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-8*3600*1000; }
   function rank(records,key){
     var best={}, latest={}; var day0=key==='p'?bjDayStart():0;
-    (records||[]).forEach(function(e){ if(!e) return; if(key==='p' && (+e.ts||0)<day0) return; var pk=pkey(e); if(!pk) return; var ts=+e.ts||0; if(!latest[pk] || ts>=latest[pk].ts) latest[pk]={ts:ts,n:e.n||''}; var v=+e[key]||0; if(v<=0) return; var cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
+    (records||[]).forEach(function(e){ if(!e) return; var pk=pkey(e); if(!pk) return; var ts=+e.ts||0; if(!latest[pk] || ts>=latest[pk].ts) latest[pk]={ts:ts,n:e.n||''};
+      if(key==='g'){ if(e.g===null || e.g===undefined) return; var gv=Math.max(0, Math.min(9999999999, Math.round(+e.g||0))); var fc=best[pk]; if(!fc || ts>fc.__ts || (ts===fc.__ts && gv>=fc.__v)){ var fo={}; for(var fk in e) fo[fk]=e[fk]; fo.__v=gv; fo.__ts=ts; best[pk]=fo; } return; }
+      if(key==='p' && ts<day0) return; var v=+e[key]||0; if(v<=0) return; var cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
     var arr=Object.keys(best).map(function(k){return best[k];});
     arr.forEach(function(e){ var pk=pkey(e); if(latest[pk] && latest[pk].n) e.n=latest[pk].n; });
-    return arr.sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0))||((typeof a.u==='number'?a.u:1e12)-(typeof b.u==='number'?b.u:1e12));}).slice(0,key==='p'?50:60);
+    if(key==='g') arr=arr.filter(function(e){ return (e.__v||0)>0; });
+    return arr.sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0))||((typeof a.u==='number'?a.u:1e12)-(typeof b.u==='number'?b.u:1e12));}).slice(0,(key==='p'||key==='g')?50:60);
   }
   function players(records){
     var m={}; (records||[]).forEach(function(e){ var k=pkey(e); if(k) m[k]=1; }); return Object.keys(m).length;
@@ -141,8 +146,8 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
     var list=document.getElementById('list'), meta=document.getElementById('meta');
     if(!data){ list.innerHTML='<div class="empty">暂无榜单数据</div>'; return; }
     var records=Array.isArray(data.records)?data.records:[];
-    var nStage=rank(records,'f').length, nProfit=rank(records,'p').length, nPower=rank(records,'pw').length;
-    meta.innerHTML='<span>已同步 <b style="color:#ffd166">'+records.length+'</b> 条 · '+players(records)+' 名玩家 · 最强 '+nStage+' / 赌王 '+nProfit+' / 战神 '+nPower+'<br>更新于 '+esc(fmtTime(data.updatedAt)||'未知')+'</span>';
+    var nStage=rank(records,'f').length, nProfit=rank(records,'p').length, nPower=rank(records,'pw').length, nForbes=rank(records,'g').length;
+    meta.innerHTML='<span>已同步 <b style="color:#ffd166">'+records.length+'</b> 条 · '+players(records)+' 名玩家 · 最强 '+nStage+' / 赌王 '+nProfit+' / 战神 '+nPower+' / 福布斯 '+nForbes+'<br>更新于 '+esc(fmtTime(data.updatedAt)||'未知')+'</span>';
     var arr, html='';
     if(board==='latest'){
       arr=records.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).slice(0,40);
@@ -160,7 +165,8 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
       var md=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
       var ava=i===0?'👑':i===1?'🧙':i===2?'🧝':'🧌';
       var sub=uidSub(e)+(board==='stage' ? ((e.w?'🏆 ':'☠ ')+'· 🏔 '+(e.t||0)+' 重 · ⏱ '+p2(Math.floor((e.d||0)/60))+':'+p2((e.d||0)%60)) : SUB[board]);
-      html+='<div class="card'+(i<3?' top'+(i+1):'')+'"><div class="rk">'+md+'</div><div class="ava">'+ava+'</div><div class="nm"><b>'+esc(uidTxt(e))+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
+      if(board==='forbes' && i<10) sub='👑 大富豪 · '+sub;
+      html+='<div class="card'+(i<3?' top'+(i+1):'')+(board==='forbes'&&i<10?' me':'')+'"><div class="rk">'+md+'</div><div class="ava">'+(board==='forbes'?'💰':ava)+'</div><div class="nm"><b>'+esc(uidTxt(e))+'</b><small>'+sub+'</small></div><div class="sc">'+v+'<small>'+UNIT[board]+'</small></div></div>';
     });
     list.innerHTML=html;
   }

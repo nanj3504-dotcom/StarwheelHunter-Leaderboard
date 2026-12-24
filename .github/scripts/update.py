@@ -67,6 +67,9 @@ def parse(lines):
         rec = {'v': 3 if d.get('v') == 3 else 2, 'n': n, 'f': f, 'p': p, 'pw': pw,
                't': _t, 'w': 1 if d.get('w') else 0,
                'd': max(0, int(d.get('d') or 0)), 'k': max(0, int(d.get('k') or 0)), 'ts': ts}
+        if d.get('g') is not None:
+            try: rec['g'] = max(0, min(9999999999, int(d.get('g'))))
+            except Exception: pass
         if dp is not None: rec['dp'] = dp
         if pd: rec['pd'] = pd
         cid = str(d.get('cid') or '').strip()
@@ -148,6 +151,9 @@ def load_snapshot(path):
                'pw': max(0, int(e.get('pw') or 0)), 't': max(0, min(3333, int(e.get('t') or 0))),
                'w': 1 if e.get('w') else 0, 'd': max(0, int(e.get('d') or 0)),
                'k': max(0, int(e.get('k') or 0)), 'ts': max(0, int(e.get('ts') or 0))}
+        if e.get('g') is not None:
+            try: rec['g'] = max(0, min(9999999999, int(e.get('g'))))
+            except Exception: pass
         if e.get('dp') is not None:
             try: rec['dp'] = int(e.get('dp'))
             except Exception: pass
@@ -231,6 +237,26 @@ def daily_profit_board(records, day_str, day_start):
         e['ts'] = int(g['ts'] or e.get('ts') or 0)
         arr.append(e)
     arr.sort(key=lambda e: (-int(e.get('p') or 0), -int(e.get('f') or 0), -int(e.get('pw') or 0),
+                            int(e.get('ts') or 0), int(e.get('u', 999999999))))
+    return arr[:50]
+
+def forbes_board(records):
+    """福布斯榜：按金币总资产实时排名，前 50 名；同一玩家取时间最新一条带 g 的记录（金币可增可减）。"""
+    latest = {}
+    for e in records:
+        if e.get('g') is None: continue
+        try: g = max(0, min(9999999999, int(e.get('g') or 0)))
+        except Exception: continue
+        k = rec_uid_key(e); ts = int(e.get('ts') or 0)
+        cur = latest.get(k)
+        if cur is None or ts > cur[0] or (ts == cur[0] and g >= cur[1]):
+            latest[k] = (ts, g, e)
+    arr = []
+    for k, (ts, g, e) in latest.items():
+        if g <= 0: continue
+        o = dict(e); o['g'] = g; o['ts'] = ts
+        arr.append(o)
+    arr.sort(key=lambda e: (-int(e.get('g') or 0), -int(e.get('f') or 0), -int(e.get('p') or 0),
                             int(e.get('ts') or 0), int(e.get('u', 999999999))))
     return arr[:50]
 
@@ -375,7 +401,7 @@ def main():
     def _sig(x):
         return (x.get('cid') or '', x.get('n') or '', int(x.get('f') or 0), int(x.get('p') or 0), int(x.get('pw') or 0),
                 int(x.get('t') or 0), 1 if x.get('w') else 0, int(x.get('d') or 0), int(x.get('k') or 0), int(x.get('ts') or 0),
-                '' if x.get('dp') is None else int(x.get('dp')), x.get('pd') or '')
+                '' if x.get('dp') is None else int(x.get('dp')), x.get('pd') or '', '' if x.get('g') is None else int(x.get('g')))
     for e in snap: merged[_sig(e)] = e
     for e in recs: merged[_sig(e)] = e
     recs = list(merged.values())
@@ -493,9 +519,10 @@ def main():
                'pw': int(e.get('pw') or 0), 't': int(e.get('t') or 0), 'w': 1 if e.get('w') else 0,
                'd': int(e.get('d') or 0), 'k': int(e.get('k') or 0), 'ts': int(e.get('ts') or 0),
                'u': u, 'cid': cid}
+        if e.get('g') is not None: out['g'] = int(e.get('g'))
         if e.get('dp') is not None: out['dp'] = int(e.get('dp'))
         if e.get('pd'): out['pd'] = str(e.get('pd'))
-        k = (u, n, out['f'], out['p'], out['pw'], out['ts'], out.get('dp'), out.get('pd') or '')
+        k = (u, n, out['f'], out['p'], out['pw'], out['ts'], out.get('dp'), out.get('pd') or '', out.get('g'))
         if k in seen: continue
         seen.add(k); uniq.append(out)
     uniq.sort(key=lambda e: e.get('ts', 0))
@@ -504,6 +531,7 @@ def main():
     now_bj = datetime.now(bj)
     day_start = int(datetime(now_bj.year, now_bj.month, now_bj.day, tzinfo=bj).timestamp() * 1000)
     profit_board = daily_profit_board(uniq, now_bj.strftime('%Y-%m-%d'), day_start)
+    forbes = forbes_board(uniq)
     data = {
         'schema': 2,
         'updatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
@@ -514,7 +542,7 @@ def main():
         'profitDay': now_bj.strftime('%Y-%m-%d'),
         'profitDayStart': day_start,
         'uids': {k: v for k, v in sorted(byCid.items(), key=lambda kv: kv[1])},
-        'boards': {'stage': board(uniq, 'f'), 'profit': profit_board, 'power': board(uniq, 'pw')},
+        'boards': {'stage': board(uniq, 'f'), 'profit': profit_board, 'power': board(uniq, 'pw'), 'forbes': forbes},
         'records': uniq[-2000:],
     }
     write_json_if_changed(os.path.join(ROOT, 'data', 'leaderboard.json'), data)
@@ -523,7 +551,7 @@ def main():
     write_json_if_changed(UID_FILE, reg_out)
     try: merge_redeem(raw_lines, byCid)
     except Exception as _e: print('merge_redeem skipped:', _e)
-    print('records=%d stage=%d profit=%d power=%d uids=%d nextUid=%d errs=%s' % (len(uniq), len(data['boards']['stage']), len(data['boards']['profit']), len(data['boards']['power']), len(byCid), nextUid, errs))
+    print('records=%d stage=%d profit=%d power=%d forbes=%d uids=%d nextUid=%d errs=%s' % (len(uniq), len(data['boards']['stage']), len(data['boards']['profit']), len(data['boards']['power']), len(forbes), len(byCid), nextUid, errs))
 
 if __name__ == '__main__':
     main()
