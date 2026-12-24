@@ -310,7 +310,8 @@ def redeem_norm(v):
     return ''.join(str(v or '').strip().upper().split())
 
 def merge_redeem(raw_lines, byCid):
-    """把通道里的兑换事件（{v:1,t:'redeem',code,cid,u,ts}）汇总进 data/redeem.json 的 used 名单；无变化不写文件。"""
+    """把通道里的兑换事件（{v:1/2,t:'redeem'|'rclaim',code,cid,u,ts}）汇总进 data/redeem.json 的 used 名单；
+    v82.33：按服务端消息时间 + 消息 ID 排序后依次占位，maxUses=1 的全服唯一码只会记录最早的一位领取者。"""
     if not os.path.exists(REDEEM_FILE): return
     try:
         with open(REDEEM_FILE, encoding='utf-8') as f: data = json.load(f)
@@ -334,7 +335,8 @@ def merge_redeem(raw_lines, byCid):
             if xs and xs not in seen: seen.add(xs); out.append(xs)
         used[nk] = out
     old_used_sig = {nk: list(arr) for nk, arr in used.items()}
-    for line in raw_lines:
+    events = []
+    for idx, line in enumerate(raw_lines):
         if not line.strip(): continue
         try: ev = json.loads(line)
         except Exception: continue
@@ -342,7 +344,7 @@ def merge_redeem(raw_lines, byCid):
         msg = ev.get('message')
         try: d = json.loads(msg) if isinstance(msg, str) else msg
         except Exception: continue
-        if not isinstance(d, dict) or d.get('t') != 'redeem': continue
+        if not isinstance(d, dict) or d.get('t') not in ('redeem', 'rclaim'): continue
         nk = redeem_norm(d.get('code'))
         c = codes.get(nk)
         if not c: continue
@@ -364,9 +366,15 @@ def merge_redeem(raw_lines, byCid):
             except Exception: pass
         if allow_u and (u is None or u not in allow_u): continue
         key = ('u:%d' % u) if u is not None else ('c:' + cid)
+        try: srv_time = int(ev.get('time') or 0)
+        except Exception: srv_time = 0
+        msg_id = str(ev.get('id') or '')
+        events.append(((srv_time, msg_id, idx), nk, key))
+    events.sort(key=lambda x: x[0])
+    for _ord, nk, key in events:
         arr = used.setdefault(nk, [])
         if key in arr: continue
-        try: mx = max(1, int(c.get('maxUses') or 1))
+        try: mx = max(1, int(codes[nk].get('maxUses') or 1))
         except Exception: mx = 1
         if len(arr) >= mx: continue
         arr.append(key)
