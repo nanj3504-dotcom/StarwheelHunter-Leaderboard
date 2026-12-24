@@ -32,6 +32,10 @@ UID_FILE = os.path.join(ROOT, 'data', 'uids.json')
 REDEEM_FILE = os.path.join(ROOT, 'data', 'redeem.json')
 CID_RE = re.compile(r'^[A-Za-z0-9_\-]{6,40}$')
 
+GOLD_MAX = 99999999
+GOLD_REJECTED = []
+
+
 def fetch(host):
     req = urllib.request.Request(host + '/' + TOPIC + '/json?poll=1&since=all', headers={'User-Agent': 'StarwheelHunter-Leaderboard/1.0', 'Cache-Control': 'no-cache'})
     with urllib.request.urlopen(req, timeout=18) as r:
@@ -68,7 +72,10 @@ def parse(lines):
                't': _t, 'w': 1 if d.get('w') else 0,
                'd': max(0, int(d.get('d') or 0)), 'k': max(0, int(d.get('k') or 0)), 'ts': ts}
         if d.get('g') is not None:
-            try: rec['g'] = max(0, min(9999999999, int(d.get('g'))))
+            try:
+                _g = max(0, min(9999999999, int(d.get('g'))))
+                if _g <= GOLD_MAX: rec['g'] = _g
+                else: GOLD_REJECTED.append(_g)
             except Exception: pass
         if dp is not None: rec['dp'] = dp
         if pd: rec['pd'] = pd
@@ -152,7 +159,9 @@ def load_snapshot(path):
                'w': 1 if e.get('w') else 0, 'd': max(0, int(e.get('d') or 0)),
                'k': max(0, int(e.get('k') or 0)), 'ts': max(0, int(e.get('ts') or 0))}
         if e.get('g') is not None:
-            try: rec['g'] = max(0, min(9999999999, int(e.get('g'))))
+            try:
+                _g = max(0, min(9999999999, int(e.get('g'))))
+                if _g <= GOLD_MAX: rec['g'] = _g
             except Exception: pass
         if e.get('dp') is not None:
             try: rec['dp'] = int(e.get('dp'))
@@ -246,7 +255,8 @@ def forbes_board(records):
     for e in records:
         if e.get('g') is None: continue
         try: g = max(0, min(9999999999, int(e.get('g') or 0)))
-        except Exception: continue
+        except: continue
+        if g > GOLD_MAX: continue
         k = rec_uid_key(e); ts = int(e.get('ts') or 0)
         cur = latest.get(k)
         if cur is None or ts > cur[0] or (ts == cur[0] and g >= cur[1]):
