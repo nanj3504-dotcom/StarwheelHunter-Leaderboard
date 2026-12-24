@@ -6,6 +6,21 @@ import hashlib, json, os, re, sys, time, unicodedata, urllib.request
 TOPIC = 'xl6_lb_v2_r8m4t2q9w5x3'
 HOSTS = ['https://ntfy.envs.net', 'https://ntfy.mzte.de']
 IGNORE_TS = {1797950077560,1797950081665,1797950093760,1797950097432,1797950106706,1797950111802,1797950175632,1797950188559,1797950195498}
+# v81.0 紧急修复：测试/诊断机器人的 cid 永久拉黑（本地回归与探针曾误发到公共通道，必须从榜单与 UID 注册表剔除）
+TEST_CIDS = {
+    # v74/v75 诊断脚本「诊断玩家」u=99
+    'c3607095c18df448484','c6c84fd6f73344d8c8a','cc0c10e569a7a463caa','c3c829ae9ee82478a9e','cce11d1b01e8c4a3395',
+    'c349d36aaeaa9492c85','c06887b6e6c494ef988','cc3e46b63f50d4b578c','ca485770d8240471faa','c28b17a1b35d04a94ba','caa083ee80da54c098d',
+    # 本地回归/改名/昵称探针误发（夜航/周润发/月见/鹿鸣/违规昵称14、违规昵称986140、毛巴鸡）
+    'cd0f5b1606a70410eb4','c2ddabf810dc747ac8d','c7470f7fcec5f4b88ae',
+    # 未注册默认名「无名猎手」的自动化测试记录
+    'cc7d1beea60384aa48b','c12292a91d73d420ebc','cc838d920154c4819b8','c316952befdb1443d8a','c093504cdb2764a54b1',
+    'cef7469019da84834aa','cf89e7dfcbd964c2697','cefa4ca850cfe46d3b6','c2e7a063d409b443cae','c2c0e1e9ded154877b8',
+    'cc68ea78df20c4611bb','cbcdd034464ac4c4898','cebc8bfcd2b464ad8a9','cc31f167223684349b5','c4435c6c6ea6b44a497',
+    'c5e30ee4423ef47e2ac','c18cb3e3a060249159e','ce6e66f4d288b4b858a',
+}
+# 新客户端用 cid 哈希生成 [100000, 900099999] 的稳定 UID；旧客户端 max+1 产生的 15/99/100/101/102 等临时号一律作废重排
+LB_UID_MIN = 100000
 TRIAL_LEN = 3
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UID_FILE = os.path.join(ROOT, 'data', 'uids.json')
@@ -42,6 +57,7 @@ def parse(lines):
                'd': max(0, int(d.get('d') or 0)), 'k': max(0, int(d.get('k') or 0)), 'ts': ts}
         cid = str(d.get('cid') or '').strip()
         if cid and (cid.startswith('legacy:') or not CID_RE.match(cid)): cid = ''
+        if cid and cid in TEST_CIDS: continue
         if cid: rec['cid'] = cid
         if d.get('u') is not None:
             try:
@@ -100,6 +116,33 @@ def filter_name(n, seed=None):
     if k in ('evade', 'literal'): return penalty_name(seed or n)
     return n
 
+def load_snapshot(path):
+    """读取上一版 leaderboard.json 作为历史底稿，避免公共消息通道 12 小时过期把老玩家纪录清空。"""
+    out = []
+    try:
+        with open(path, encoding='utf-8') as f: data = json.load(f)
+    except Exception:
+        return out
+    for e in (data.get('records') or []):
+        if not isinstance(e, dict): continue
+        cid = str(e.get('cid') or '').strip()
+        if cid and cid in TEST_CIDS: continue
+        n = filter_name(str(e.get('n') or '').strip()[:12], cid or None)
+        if not n: continue
+        rec = {'v': 3 if e.get('v') == 3 else 2, 'n': n,
+               'f': max(0, min(9999, int(e.get('f') or 0))), 'p': max(0, int(e.get('p') or 0)),
+               'pw': max(0, int(e.get('pw') or 0)), 't': max(0, min(3333, int(e.get('t') or 0))),
+               'w': 1 if e.get('w') else 0, 'd': max(0, int(e.get('d') or 0)),
+               'k': max(0, int(e.get('k') or 0)), 'ts': max(0, int(e.get('ts') or 0))}
+        if cid: rec['cid'] = cid
+        if e.get('u') is not None:
+            try:
+                u = int(e.get('u'))
+                if 0 <= u <= 999999999: rec['u'] = u
+            except Exception: pass
+        out.append(rec)
+    return out
+
 def norm_name(n, renames):
     cur = filter_name(n)
     if is_penalty_name(cur): return cur
@@ -138,7 +181,7 @@ def load_registry():
     used = set()
     raw = reg.get('byCid') if isinstance(reg.get('byCid'), dict) else {}
     for k, v in raw.items():
-        if not isinstance(k, str) or not k: continue
+        if not isinstance(k, str) or not k or k in TEST_CIDS: continue
         try: u = int(v)
         except Exception: continue
         if u < 0 or u > 999999999 or u in used: continue
@@ -146,7 +189,8 @@ def load_registry():
     try: nxt = int(reg.get('next') or 0)
     except Exception: nxt = 0
     if nxt < 0: nxt = 0
-    nxt = max(nxt, (max(by.values()) + 1) if by else 0)
+    # next 是小号顺序兜底指针：不能被稳定哈希 UID（>=100000）抬高
+    while nxt in used: nxt += 1
     claims = {}
     rc = reg.get('legacyClaims') if isinstance(reg.get('legacyClaims'), dict) else {}
     for k, v in rc.items():
@@ -183,6 +227,15 @@ def main():
         if os.path.exists(old_path):
             print('keep existing leaderboard.json'); return
         sys.exit(1)
+    # 公共通道只保留约 12 小时：先铺上一层 GitHub 历史快照，再用通道新记录覆盖/追加，保证老玩家纪录与三榜不被清空
+    snap = load_snapshot(old_path)
+    merged = {}
+    def _sig(x):
+        return (x.get('cid') or '', x.get('n') or '', int(x.get('f') or 0), int(x.get('p') or 0), int(x.get('pw') or 0),
+                int(x.get('t') or 0), 1 if x.get('w') else 0, int(x.get('d') or 0), int(x.get('k') or 0), int(x.get('ts') or 0))
+    for e in snap: merged[_sig(e)] = e
+    for e in recs: merged[_sig(e)] = e
+    recs = list(merged.values())
     # 部分节点失败时，如果拉回的数据远少于现有榜单，视为不完整抓取，保留旧数据避免榜单/UID 回退
     if errs and os.path.exists(old_path):
         try:
@@ -241,16 +294,27 @@ def main():
             else:
                 cid = 'legacy:' + ln
         e['_cid'] = cid
-    # 6) 新账号按最早记录时间顺序依次分配 UID：0、1、2……
+    # 6) 新账号 UID：优先采用新客户端按 cid 哈希生成的稳定 UID（>=100000 且未被占用），永不再改；
+    #    旧客户端临时号（15/99/100/101/102… < 100000）或冲突号按最早记录顺序补小号 15、16……
     earliest = {}
+    want_uid = {}
     for e in recs:
         cid = e['_cid']; ts = e.get('ts', 0) or 0
         if cid not in earliest or ts < earliest[cid]: earliest[cid] = ts
+        if cid not in byCid and CID_RE.match(cid):
+            try:
+                u = int(e.get('u')) if e.get('u') is not None else -1
+            except Exception:
+                u = -1
+            if LB_UID_MIN <= u <= 999999999 and cid not in want_uid: want_uid[cid] = u
     used_uids = set(byCid.values())
-    nextUid = max(nextUid, (max(used_uids) + 1) if used_uids else 0)
     for cid in sorted([c for c in earliest if c not in byCid], key=lambda c: (earliest[c], c)):
-        while nextUid in used_uids: nextUid += 1
-        byCid[cid] = nextUid; used_uids.add(nextUid); nextUid += 1
+        want = want_uid.get(cid)
+        if want is not None and want not in used_uids:
+            byCid[cid] = want; used_uids.add(want)
+        else:
+            while nextUid in used_uids: nextUid += 1
+            byCid[cid] = nextUid; used_uids.add(nextUid); nextUid += 1
     # 7) 每个 UID 的显示名取该账号最新一条记录的名字（改名不影响同名其它账号）
     cid_latest = {}
     for e in sorted(recs, key=lambda x: ((x.get('ts') or 0), 1 if x.get('rename') else 0, 1 if x.get('reg') else 0)):
