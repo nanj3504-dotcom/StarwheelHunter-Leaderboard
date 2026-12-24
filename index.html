@@ -48,7 +48,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
     <div class="brand"><h1>🏆 星轮猎手 · 公开排行榜</h1><p>STARWHEEL HUNTER · PUBLIC LEADERBOARD</p></div>
     <div class="live"><i></i>GITHUB LIVE</div>
   </div>
-  <div class="banner">打开游戏链接游玩即可自动上榜；榜单展示<b>玩家名称</b>，后台仍按 <b>UID</b> 聚合同一账号（昵称重复或改名都不会互相覆盖）；每位玩家在每个榜只保留<b>历史最高</b>一条。「赌王」统计<b>赌场累计净盈利</b>（筹码口径，含麻将胡了），输赢按真实净额累加。若新玩家还没通关，会出现在「最新 / 赌王 / 战神」；「最强玩家」只统计已通关关卡数。公开成绩约每 20 秒同步到 GitHub，页面每 15 秒自动刷新。</div>
+  <div class="banner">打开游戏链接游玩即可自动上榜；榜单展示<b>玩家名称</b>，后台仍按 <b>UID</b> 聚合唯一账号（新账号 UID 由账号指纹稳定生成，不再改号）；每位玩家在每个榜只保留<b>历史最高</b>一条。「赌王」统计<b>赌场累计净盈利</b>（筹码口径，含麻将胡了），输赢按真实净额累加。若新玩家还没通关，会出现在「最新 / 赌王 / 战神」；「最强玩家」只统计已通关关卡数。公开成绩实时从公共通道合并展示并约每 5 分钟落盘到 GitHub，页面每 15 秒自动刷新。</div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-board="stage">最强玩家<small>TOP HUNTER · 关卡</small></button>
     <button class="tab" data-board="profit">赌王<small>CASINO KING · 含麻将胡了</small></button>
@@ -67,6 +67,54 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   function uidTxt(e){ if(e && e.n){ var n=String(e.n); if(PENALTY_OLD[n]) return penaltyName(e); return n; } return (e && typeof e.u==='number' && e.u>=0) ? ('玩家 '+e.u) : '无名猎手'; }
   var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'CASINO KING',power:'WAR GOD'};
   var RAW='https://raw.githubusercontent.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/main/data/leaderboard.json';
+  // v81.0 紧急修复：公开页直接拉取公共通道的实时成绩并与 GitHub 历史快照合并，不再依赖每 5 分钟一次的 Actions 同步；
+  // 与游戏/同步脚本共用同一份测试机器人 cid 黑名单，旧临时 UID(<100000) 不再展示为正式号。
+  var TOPIC='xl6_lb_v2_r8m4t2q9w5x3', HOSTS=['https://ntfy.envs.net','https://ntfy.mzte.de'];
+  var TEST_CIDS={'c3607095c18df448484':1,'c6c84fd6f73344d8c8a':1,'cc0c10e569a7a463caa':1,'c3c829ae9ee82478a9e':1,'cce11d1b01e8c4a3395':1,'c349d36aaeaa9492c85':1,'c06887b6e6c494ef988':1,'cc3e46b63f50d4b578c':1,'ca485770d8240471faa':1,'c28b17a1b35d04a94ba':1,'caa083ee80da54c098d':1,'cd0f5b1606a70410eb4':1,'c2ddabf810dc747ac8d':1,'c7470f7fcec5f4b88ae':1,'cc7d1beea60384aa48b':1,'c12292a91d73d420ebc':1,'cc838d920154c4819b8':1,'c316952befdb1443d8a':1,'c093504cdb2764a54b1':1,'cef7469019da84834aa':1,'cf89e7dfcbd964c2697':1,'cefa4ca850cfe46d3b6':1,'c2e7a063d409b443cae':1,'c2c0e1e9ded154877b8':1,'cc68ea78df20c4611bb':1,'cbcdd034464ac4c4898':1,'cebc8bfcd2b464ad8a9':1,'cc31f167223684349b5':1,'c4435c6c6ea6b44a497':1,'c5e30ee4423ef47e2ac':1,'c18cb3e3a060249159e':1,'ce6e66f4d288b4b858a':1};
+  function recSig(e){ return [e.cid||'', e.n||'', e.f|0, e.p|0, e.pw|0, e.t|0, e.w?1:0, e.d|0, e.k|0, e.ts|0].join('|'); }
+  function parseLive(text){
+    var out=[];
+    String(text||'').split(/\r?\n/).forEach(function(line){
+      if(!line.trim()) return; var ev; try{ ev=JSON.parse(line); }catch(e){ return; }
+      if(!ev || ev.event!=='message') return; var d=ev.message; if(typeof d==='string'){ try{ d=JSON.parse(d); }catch(e){ return; } }
+      if(!d || (d.v!==2 && d.v!==3)) return;
+      var cid=String(d.cid||'').trim(); if(cid && TEST_CIDS[cid]) return;
+      var n=String(d.n||'').trim().slice(0,12); if(!n) return;
+      var rec={v:d.v, n:n, f:Math.max(0, d.f|0), p:Math.max(0, d.p|0), pw:d.v===3?Math.max(0, d.pw|0):0,
+        t:Math.max(0, d.t|0), w:d.w?1:0, d:Math.max(0, d.d|0), k:Math.max(0, d.k|0), ts:+(d.ts||0)};
+      if(cid) rec.cid=cid;
+      if(d.u!==null && d.u!==undefined && isFinite(+d.u)){ var u=Math.floor(+d.u); if(u>=0) rec.u=u; }
+      out.push(rec);
+    });
+    return out;
+  }
+  function fetchLive(host){
+    var ctl=window.AbortController?new AbortController():null, tm=null;
+    if(ctl) tm=setTimeout(function(){ try{ctl.abort();}catch(e){} }, 5000);
+    return fetch(host+'/'+TOPIC+'/json?poll=1&since=all',{cache:'no-store',signal:ctl?ctl.signal:undefined})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(t){ if(tm) clearTimeout(tm); return parseLive(t); })
+      .catch(function(e){ if(tm) clearTimeout(tm); return []; });
+  }
+  function mergeLive(base, live){
+    var d=base||{}; var recs=Array.isArray(d.records)?d.records:[];
+    var uids=(d.uids && typeof d.uids==='object')?d.uids:{};
+    var map={}, maxTs=+(new Date(d.updatedAt||0).getTime())||0;
+    recs.forEach(function(e){ if(e && !(e.cid && TEST_CIDS[e.cid])) map[recSig(e)]=e; });
+    live.forEach(function(e){
+      if(e.cid && Object.prototype.hasOwnProperty.call(uids, e.cid)) e.u=+uids[e.cid];
+      // 旧客户端临时号（<100000）且不在 UID 注册表：不展示成正式号，避免撞号覆盖
+      if(e.cid && !Object.prototype.hasOwnProperty.call(uids, e.cid) && typeof e.u==='number' && e.u<100000) delete e.u;
+      map[recSig(e)]=e; if(e.ts>maxTs) maxTs=e.ts;
+    });
+    var merged=Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+    var out={}; for(var k in d) out[k]=d[k];
+    out.records=merged; out.count=merged.length; out.uids=uids;
+    if(maxTs) out.updatedAt=new Date(maxTs).toISOString();
+    return out;
+  }
+  function loadLive(){
+    return Promise.all(HOSTS.map(fetchLive)).then(function(parts){ return parts[0].concat(parts[1]||[]); });
+  }
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function p2(n){return (n<10?'0':'')+n;}
   function fmtTime(s){ if(!s) return ''; var d=new Date(s); if(isNaN(d)) return s; return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
@@ -121,12 +169,16 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
     });
   }
   function load(){
-    var meta=document.getElementById('meta'); if(!data) meta.textContent='读取 GitHub 榜单中…';
-    fetchJson(RAW+'?t='+Date.now(),6000).then(function(j){ data=j; render(); }).catch(function(){
-      return fetchJson('./data/leaderboard.json?t='+Date.now(),6000).then(function(j){ data=j; render(); }).catch(function(e){
-        meta.textContent='读取失败：'+(e&&e.message||e)+'（稍后重试）';
-        if(!data) document.getElementById('list').innerHTML='<div class="empty">榜单加载失败，请点击刷新重试</div>';
-      });
+    var meta=document.getElementById('meta'); if(!data) meta.textContent='读取 GitHub 榜单与实时通道中…';
+    Promise.all([
+      fetchJson(RAW+'?t='+Date.now(),6000).catch(function(){ return fetchJson('./data/leaderboard.json?t='+Date.now(),6000); }).catch(function(){ return data; }),
+      loadLive()
+    ]).then(function(res){
+      var base=res[0]||data; if(!base) throw new Error('榜单加载失败');
+      data=mergeLive(base, res[1]||[]); render();
+    }).catch(function(e){
+      meta.textContent='读取失败：'+(e&&e.message||e)+'（稍后重试）';
+      if(!data) document.getElementById('list').innerHTML='<div class="empty">榜单加载失败，请点击刷新重试</div>';
     });
   }
   document.getElementById('tabs').addEventListener('click',function(e){ var b=e.target.closest('.tab'); if(!b) return; board=b.getAttribute('data-board'); Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b);}); render(); });
