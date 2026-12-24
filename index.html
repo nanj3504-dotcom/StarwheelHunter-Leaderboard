@@ -127,9 +127,11 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   }
   function bjDayStart(){ var now=new Date(); var bj=now.getTime()+8*3600*1000; var d=new Date(bj); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-8*3600*1000; }
   function rank(records,key){
-    var best={}; var day0=key==='p'?bjDayStart():0;
-    (records||[]).forEach(function(e){ if(!e) return; if(key==='p' && (+e.ts||0)<day0) return; var v=+e[key]||0; if(v<=0) return; var pk=pkey(e), cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
-    return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0))||((typeof a.u==='number'?a.u:1e12)-(typeof b.u==='number'?b.u:1e12));}).slice(0,key==='p'?50:60);
+    var best={}, latest={}; var day0=key==='p'?bjDayStart():0;
+    (records||[]).forEach(function(e){ if(!e) return; if(key==='p' && (+e.ts||0)<day0) return; var pk=pkey(e); if(!pk) return; var ts=+e.ts||0; if(!latest[pk] || ts>=latest[pk].ts) latest[pk]={ts:ts,n:e.n||''}; var v=+e[key]||0; if(v<=0) return; var cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
+    var arr=Object.keys(best).map(function(k){return best[k];});
+    arr.forEach(function(e){ var pk=pkey(e); if(latest[pk] && latest[pk].n) e.n=latest[pk].n; });
+    return arr.sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0))||((typeof a.u==='number'?a.u:1e12)-(typeof b.u==='number'?b.u:1e12));}).slice(0,key==='p'?50:60);
   }
   function players(records){
     var m={}; (records||[]).forEach(function(e){ var k=pkey(e); if(k) m[k]=1; }); return Object.keys(m).length;
