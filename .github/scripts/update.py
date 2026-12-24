@@ -29,6 +29,7 @@ UID_OVERRIDES = {'cd0f5b1606a70410eb4': 14}
 TRIAL_LEN = 3
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UID_FILE = os.path.join(ROOT, 'data', 'uids.json')
+REDEEM_FILE = os.path.join(ROOT, 'data', 'redeem.json')
 CID_RE = re.compile(r'^[A-Za-z0-9_\-]{6,40}$')
 
 def fetch(host):
@@ -221,10 +222,89 @@ def write_json_if_changed(path, obj):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='utf-8') as f: f.write(new + '\n')
 
+
+def redeem_norm(v):
+    return ''.join(str(v or '').strip().upper().split())
+
+def merge_redeem(raw_lines, byCid):
+    """把通道里的兑换事件（{v:1,t:'redeem',code,cid,u,ts}）汇总进 data/redeem.json 的 used 名单；无变化不写文件。"""
+    if not os.path.exists(REDEEM_FILE): return
+    try:
+        with open(REDEEM_FILE, encoding='utf-8') as f: data = json.load(f)
+    except Exception:
+        return
+    if not isinstance(data, dict): return
+    raw_codes = data.get('codes') if isinstance(data.get('codes'), dict) else {}
+    raw_used = data.get('used') if isinstance(data.get('used'), dict) else {}
+    codes = {}
+    for k, v in raw_codes.items():
+        nk = redeem_norm(k)
+        if nk and isinstance(v, dict): codes[nk] = v
+    used = {}
+    for k, v in raw_used.items():
+        nk = redeem_norm(k)
+        if not nk: continue
+        arr = v if isinstance(v, list) else (v.get('accounts') if isinstance(v, dict) and isinstance(v.get('accounts'), list) else [])
+        seen, out = set(), []
+        for x in arr:
+            xs = str(x or '').strip()
+            if xs and xs not in seen: seen.add(xs); out.append(xs)
+        used[nk] = out
+    old_used_sig = {nk: list(arr) for nk, arr in used.items()}
+    for line in raw_lines:
+        if not line.strip(): continue
+        try: ev = json.loads(line)
+        except Exception: continue
+        if ev.get('event') != 'message': continue
+        msg = ev.get('message')
+        try: d = json.loads(msg) if isinstance(msg, str) else msg
+        except Exception: continue
+        if not isinstance(d, dict) or d.get('t') != 'redeem': continue
+        nk = redeem_norm(d.get('code'))
+        c = codes.get(nk)
+        if not c: continue
+        cid = str(d.get('cid') or '').strip()
+        if cid.startswith('legacy:') or not CID_RE.match(cid) or cid in TEST_CIDS: continue
+        u = None
+        if cid and cid in byCid:
+            try: u = int(byCid[cid])
+            except Exception: u = None
+        if u is None and d.get('u') is not None:
+            try:
+                uu = int(d.get('u'))
+                if 0 <= uu <= 999999999: u = uu
+            except Exception: pass
+        allow = c.get('uids') if isinstance(c.get('uids'), list) else []
+        allow_u = []
+        for x in allow:
+            try: allow_u.append(int(x))
+            except Exception: pass
+        if allow_u and (u is None or u not in allow_u): continue
+        key = ('u:%d' % u) if u is not None else ('c:' + cid)
+        arr = used.setdefault(nk, [])
+        if key in arr: continue
+        try: mx = max(1, int(c.get('maxUses') or 1))
+        except Exception: mx = 1
+        if len(arr) >= mx: continue
+        arr.append(key)
+    out_used = {}
+    for nk in codes:
+        arr = used.get(nk) or []
+        out_used[nk] = {'accounts': arr, 'count': len(arr)}
+    changed = set(out_used) != set(old_used_sig) or any(sorted(out_used[nk]['accounts']) != sorted(old_used_sig.get(nk) or []) for nk in out_used)
+    if not changed: return
+    data['schema'] = 1
+    data['updatedAt'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    data['codes'] = {nk: {k: v for k, v in c.items() if k != 'key'} for nk, c in codes.items()}
+    data['used'] = out_used
+    write_json_if_changed(REDEEM_FILE, data)
+    print('redeem merged: ' + ', '.join('%s=%d' % (nk, out_used[nk]['count']) for nk in out_used))
+
 def main():
-    recs, errs = [], []
+    recs, errs, raw_lines = [], [], []
     for h in HOSTS:
-        try: recs += parse(fetch(h))
+        try:
+            _ls = fetch(h); raw_lines += _ls; recs += parse(_ls)
         except Exception as e: errs.append('%s: %s' % (h, e))
     old_path = os.path.join(ROOT, 'data', 'leaderboard.json')
     if len(errs) == len(HOSTS):
@@ -369,6 +449,8 @@ def main():
     reg_out = {'version': 1, 'next': nextUid, 'byCid': {k: v for k, v in sorted(byCid.items(), key=lambda kv: kv[1])},
                'legacyClaims': legacyClaims, 'legacyClaimAt': legacyClaimAt}
     write_json_if_changed(UID_FILE, reg_out)
+    try: merge_redeem(raw_lines, byCid)
+    except Exception as _e: print('merge_redeem skipped:', _e)
     print('records=%d stage=%d profit=%d power=%d uids=%d nextUid=%d errs=%s' % (len(uniq), len(data['boards']['stage']), len(data['boards']['profit']), len(data['boards']['power']), len(byCid), nextUid, errs))
 
 if __name__ == '__main__':
