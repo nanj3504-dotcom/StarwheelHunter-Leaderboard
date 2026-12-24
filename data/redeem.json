@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-24T16:09:30Z",
+  "updatedAt": "2026-12-24T16:13:57Z",
   "codes": {
     "XL6-P9ND-JZLA": {
       "title": "全服事故补偿",
@@ -189,6 +189,66 @@
       "maxUses": 1,
       "expiresAt": 0,
       "createdAt": 1798128151431
+    },
+    "XL6-CNMD-4BGE": {
+      "title": "全服唯一 · 20万金币",
+      "note": "全服仅 1 份，仅限第一位成功兑换的玩家；先到先得",
+      "gold": 200000,
+      "chips": 0,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798128837180
+    },
+    "XL6-QFWQ-SR4G": {
+      "title": "全服唯一 · 20万金币",
+      "note": "全服仅 1 份，仅限第一位成功兑换的玩家；先到先得",
+      "gold": 200000,
+      "chips": 0,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798128837295
+    },
+    "XL6-4VMN-F6MY": {
+      "title": "全服唯一 · 20万金币",
+      "note": "全服仅 1 份，仅限第一位成功兑换的玩家；先到先得",
+      "gold": 200000,
+      "chips": 0,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798128837413
+    },
+    "XL6-EB3B-3NWX": {
+      "title": "全服唯一 · 20万金币",
+      "note": "全服仅 1 份，仅限第一位成功兑换的玩家；先到先得",
+      "gold": 200000,
+      "chips": 0,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798128837529
+    },
+    "XL6-BDVK-JWWG": {
+      "title": "全服唯一 · 20万金币",
+      "note": "全服仅 1 份，仅限第一位成功兑换的玩家；先到先得",
+      "gold": 200000,
+      "chips": 0,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798128837652
     }
   },
   "used": {
