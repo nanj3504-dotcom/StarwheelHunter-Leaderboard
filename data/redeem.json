@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-24T16:14:22Z",
+  "updatedAt": "2026-12-24T16:23:52Z",
   "codes": {
     "XL6-P9ND-JZLA": {
       "title": "全服事故补偿",
@@ -249,6 +249,20 @@
       "maxUses": 1,
       "expiresAt": 0,
       "createdAt": 1798128837652
+    },
+    "XL6-HZAY-AXYY": {
+      "title": "UID 12 超时补偿 · 20万金币",
+      "note": "全服唯一码超时问题补偿，仅限 UID 12 领取",
+      "gold": 200000,
+      "chips": 0,
+      "shards": 0,
+      "talis": 0,
+      "uids": [
+        12
+      ],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798129426973
     }
   },
   "used": {
@@ -342,6 +356,10 @@
       "count": 0
     },
     "XL6-BDVK-JWWG": {
+      "accounts": [],
+      "count": 0
+    },
+    "XL6-HZAY-AXYY": {
       "accounts": [],
       "count": 0
     }
