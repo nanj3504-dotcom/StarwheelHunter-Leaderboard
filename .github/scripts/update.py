@@ -415,17 +415,24 @@ def main():
                 return
         except Exception:
             pass
-    # 1) 旧客户端（无 cid）的改名映射仍按全局旧名归一，保证历史记录兼容
-    legacy_renames = {}
+    # 1) 旧客户端（无 cid）的改名兼容：只允许同一 UID 内传播旧名→新名，绝不按昵称全局覆盖（同名不同玩家互不影响）
     for e in recs:
-        e['n'] = filter_name(e.get('n'), e.get('cid') or e.get('n'))
+        e['n'] = filter_name(e.get('n'), e.get('cid') or e.get('u') or e.get('n'))
+    legacy_u_renames = {}
+    for e in sorted(recs, key=lambda x: ((x.get('ts') or 0), 1 if x.get('rename') else 0)):
         if e.get('cid'): continue
+        u = e.get('u')
+        if not isinstance(u, int) or u < 0: continue
+        if not e.get('rename') and not e.get('replaces'): continue
         for old in e.get('replaces') or []:
             oo = filter_name(old)
-            if oo and e['n'] and oo != e['n'] and not is_penalty_name(oo): legacy_renames[oo] = e['n']
+            if oo and e['n'] and oo != e['n'] and not is_penalty_name(oo):
+                legacy_u_renames.setdefault(u, {})[oo] = e['n']
     for e in recs:
-        if not e.get('cid'):
-            e['n'] = norm_name(e.get('n'), legacy_renames)
+        if e.get('cid'): continue
+        u = e.get('u')
+        if isinstance(u, int) and u in legacy_u_renames:
+            e['n'] = norm_name(e['n'], legacy_u_renames[u])
     # 2) 旧版本没有 cid 的账号：按昵称归为 legacy:<name>，记录最早出现时间
     legacy_names = {}
     for e in recs:
