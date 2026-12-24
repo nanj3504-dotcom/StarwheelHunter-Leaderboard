@@ -58,9 +58,17 @@ def parse(lines):
         f = max(_f, min(9999, _t * TRIAL_LEN))
         p = max(0, int(d.get('p') or 0))
         pw = max(0, int(d.get('pw') or 0)) if d.get('v') == 3 else 0
+        dp = None
+        if d.get('dp') is not None:
+            try: dp = int(d.get('dp'))
+            except Exception: dp = None
+        pd = str(d.get('pd') or '').strip()
+        if pd and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', pd): pd = ''
         rec = {'v': 3 if d.get('v') == 3 else 2, 'n': n, 'f': f, 'p': p, 'pw': pw,
                't': _t, 'w': 1 if d.get('w') else 0,
                'd': max(0, int(d.get('d') or 0)), 'k': max(0, int(d.get('k') or 0)), 'ts': ts}
+        if dp is not None: rec['dp'] = dp
+        if pd: rec['pd'] = pd
         cid = str(d.get('cid') or '').strip()
         if cid and (cid.startswith('legacy:') or not CID_RE.match(cid)): cid = ''
         if cid and cid in TEST_CIDS: continue
@@ -140,6 +148,11 @@ def load_snapshot(path):
                'pw': max(0, int(e.get('pw') or 0)), 't': max(0, min(3333, int(e.get('t') or 0))),
                'w': 1 if e.get('w') else 0, 'd': max(0, int(e.get('d') or 0)),
                'k': max(0, int(e.get('k') or 0)), 'ts': max(0, int(e.get('ts') or 0))}
+        if e.get('dp') is not None:
+            try: rec['dp'] = int(e.get('dp'))
+            except Exception: pass
+        pd = str(e.get('pd') or '').strip()
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', pd): rec['pd'] = pd
         if cid: rec['cid'] = cid
         if e.get('u') is not None:
             try:
@@ -176,6 +189,50 @@ def board(records, key):
     arr = list(best.values())
     arr.sort(key=lambda e: (-e.get(key, 0), -e.get('f', 0), -e.get('p', 0), e.get('ts', 0), e.get('u', 999999999)))
     return arr[:60]
+
+def daily_profit_board(records, day_str, day_start):
+    """赌王·今日：新客户端按 pd 当日的 dp 最新值聚合；旧客户端回退到当天 ts 内的历史最高 p。"""
+    groups = {}
+    for e in records:
+        ts = int(e.get('ts') or 0)
+        pd = str(e.get('pd') or '').strip()
+        pd_valid = bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', pd))
+        has_pd = pd_valid and pd == day_str
+        if has_pd:
+            try: v = int(e.get('dp') or 0)
+            except Exception: v = 0
+        elif pd_valid:
+            # 新客户端的跨日旧记录：即使上传时间在今天，也不能拿历史最高 p 冒充今日净盈利
+            continue
+        else:
+            if ts < day_start: continue
+            v = max(0, int(e.get('p') or 0))
+        k = rec_uid_key(e)
+        cur = groups.get(k)
+        if cur is None:
+            groups[k] = {'v': v, 'ts': ts, 'raw': e, 'has_pd': has_pd, 'selected_pd': has_pd}
+            continue
+        if has_pd:
+            # 新格式记录一旦出现，就以最新一条 dp 为准；旧 p 只在尚无新格式时兜底
+            if ts >= cur['ts']:
+                cur['v'] = v; cur['ts'] = ts; cur['raw'] = e; cur['has_pd'] = True; cur['selected_pd'] = True
+        elif not cur['has_pd']:
+            if v > cur['v'] or (v == cur['v'] and ts and ts < cur['ts']):
+                cur['v'] = v; cur['ts'] = ts; cur['raw'] = e; cur['selected_pd'] = False
+    arr = []
+    for g in groups.values():
+        if g['v'] <= 0 or not g.get('raw'): continue
+        e = dict(g['raw'])
+        e['p'] = max(0, int(g['v']))
+        if g.get('selected_pd'):
+            e['dp'] = int(g['v']); e['pd'] = day_str
+        else:
+            e['dp'] = None; e['pd'] = ''
+        e['ts'] = int(g['ts'] or e.get('ts') or 0)
+        arr.append(e)
+    arr.sort(key=lambda e: (-int(e.get('p') or 0), -int(e.get('f') or 0), -int(e.get('pw') or 0),
+                            int(e.get('ts') or 0), int(e.get('u', 999999999))))
+    return arr[:50]
 
 def load_registry():
     reg = {}
@@ -317,7 +374,8 @@ def main():
     merged = {}
     def _sig(x):
         return (x.get('cid') or '', x.get('n') or '', int(x.get('f') or 0), int(x.get('p') or 0), int(x.get('pw') or 0),
-                int(x.get('t') or 0), 1 if x.get('w') else 0, int(x.get('d') or 0), int(x.get('k') or 0), int(x.get('ts') or 0))
+                int(x.get('t') or 0), 1 if x.get('w') else 0, int(x.get('d') or 0), int(x.get('k') or 0), int(x.get('ts') or 0),
+                '' if x.get('dp') is None else int(x.get('dp')), x.get('pd') or '')
     for e in snap: merged[_sig(e)] = e
     for e in recs: merged[_sig(e)] = e
     recs = list(merged.values())
@@ -408,22 +466,36 @@ def main():
         cur = cid_latest.get(cid)
         if cur is None or (e.get('ts') or 0) >= cur[0]: cid_latest[cid] = (e.get('ts') or 0, nn)
     # 8) 输出统一带 cid / u 的记录，按 UID 去重聚合，不再按昵称合并
-    # 同一 UID 下多个 cid（如申诉合并）取该 UID 最新一条记录的名字作为账号显示名
+    # 同一 UID 下多个 cid（如申诉合并）取该 UID 最新一条记录的名字作为账号显示名；
+    # 但显式 rename 是玩家主动改名，优先级高于旧设备/旧版本继续上报的旧名或服务端惩罚名。
     uid_latest = {}
     for cid, (ts, nn) in cid_latest.items():
         u0 = byCid.get(cid)
         if u0 is None: continue
         cur0 = uid_latest.get(u0)
         if cur0 is None or ts >= cur0[0]: uid_latest[u0] = (ts, nn)
+    uid_rename = {}
+    for e in recs:
+        if not e.get('rename'): continue
+        cid = e.get('_cid') or e.get('cid')
+        u0 = byCid.get(cid)
+        if u0 is None: continue
+        nn = filter_name(e.get('n'), cid)
+        if not nn or is_penalty_name(nn): continue
+        ts = int(e.get('ts') or 0)
+        cur0 = uid_rename.get(u0)
+        if cur0 is None or ts >= cur0[0]: uid_rename[u0] = (ts, nn)
     uniq, seen = [], set()
     for e in recs:
         cid = e['_cid']; u = int(byCid[cid])
-        n = (uid_latest.get(u) or cid_latest.get(cid, (0, e['n'])))[1] or filter_name(e['n'], cid)
+        n = (uid_rename.get(u) or uid_latest.get(u) or cid_latest.get(cid, (0, e['n'])))[1] or filter_name(e['n'], cid)
         out = {'v': 3 if e.get('v') == 3 else 2, 'n': n, 'f': int(e.get('f') or 0), 'p': int(e.get('p') or 0),
                'pw': int(e.get('pw') or 0), 't': int(e.get('t') or 0), 'w': 1 if e.get('w') else 0,
                'd': int(e.get('d') or 0), 'k': int(e.get('k') or 0), 'ts': int(e.get('ts') or 0),
                'u': u, 'cid': cid}
-        k = (u, n, out['f'], out['p'], out['pw'], out['ts'])
+        if e.get('dp') is not None: out['dp'] = int(e.get('dp'))
+        if e.get('pd'): out['pd'] = str(e.get('pd'))
+        k = (u, n, out['f'], out['p'], out['pw'], out['ts'], out.get('dp'), out.get('pd') or '')
         if k in seen: continue
         seen.add(k); uniq.append(out)
     uniq.sort(key=lambda e: e.get('ts', 0))
@@ -431,7 +503,7 @@ def main():
     bj = timezone(timedelta(hours=8))
     now_bj = datetime.now(bj)
     day_start = int(datetime(now_bj.year, now_bj.month, now_bj.day, tzinfo=bj).timestamp() * 1000)
-    profit_daily = [e for e in uniq if (e.get('ts') or 0) >= day_start]
+    profit_board = daily_profit_board(uniq, now_bj.strftime('%Y-%m-%d'), day_start)
     data = {
         'schema': 2,
         'updatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
@@ -442,7 +514,7 @@ def main():
         'profitDay': now_bj.strftime('%Y-%m-%d'),
         'profitDayStart': day_start,
         'uids': {k: v for k, v in sorted(byCid.items(), key=lambda kv: kv[1])},
-        'boards': {'stage': board(uniq, 'f'), 'profit': board(profit_daily, 'p')[:50], 'power': board(uniq, 'pw')},
+        'boards': {'stage': board(uniq, 'f'), 'profit': profit_board, 'power': board(uniq, 'pw')},
         'records': uniq[-2000:],
     }
     write_json_if_changed(os.path.join(ROOT, 'data', 'leaderboard.json'), data)
