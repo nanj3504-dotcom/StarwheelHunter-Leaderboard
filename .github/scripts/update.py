@@ -18,6 +18,8 @@ TEST_CIDS = {
     'cef7469019da84834aa','cf89e7dfcbd964c2697','cefa4ca850cfe46d3b6','c2e7a063d409b443cae','c2c0e1e9ded154877b8',
     'cc68ea78df20c4611bb','cbcdd034464ac4c4898','cebc8bfcd2b464ad8a9','cc31f167223684349b5','c4435c6c6ea6b44a497',
     'c5e30ee4423ef47e2ac','c18cb3e3a060249159e','ce6e66f4d288b4b858a',
+    # v69–v74 早期探针夹具（闻鸢/1212/无名猎手/甲/乙/丙/A/B/星岚/夜航）留下的大量合成历史记录
+    'legacy:闻鸢','legacy:1212','legacy:无名猎手','legacy:甲','legacy:乙','legacy:丙','legacy:A','legacy:B','legacy:星岚','legacy:夜航',
 }
 # 新客户端用 cid 哈希生成 [100000, 900099999] 的稳定 UID；旧客户端 max+1 产生的 15/99/100/101/102 等临时号一律作废重排
 LB_UID_MIN = 100000
@@ -240,7 +242,7 @@ def main():
     if errs and os.path.exists(old_path):
         try:
             with open(old_path, encoding='utf-8') as f: _old = json.load(f)
-            _old_n = len(_old.get('records') or []) or int(_old.get('count') or 0)
+            _old_n = len([r for r in (_old.get('records') or []) if (r.get('cid') or '') not in TEST_CIDS]) or int(_old.get('count') or 0)
             if _old_n >= 20 and len(recs) < _old_n * 0.8:
                 print('partial fetch records=%d < existing=%d errs=%s; keep existing leaderboard.json' % (len(recs), _old_n, errs))
                 return
