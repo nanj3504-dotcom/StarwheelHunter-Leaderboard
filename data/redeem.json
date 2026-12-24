@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-24T11:29:03Z",
+  "updatedAt": "2026-12-24T11:56:40Z",
   "codes": {
     "XL6-P9ND-JZLA": {
       "title": "全服事故补偿",
@@ -153,6 +153,18 @@
       "maxUses": 1,
       "expiresAt": 0,
       "createdAt": 1798111743065
+    },
+    "XL6-K629-2CAS": {
+      "title": "全服先到先得补偿",
+      "note": "全服仅1次；首个成功兑换的账号获得200,000金币",
+      "gold": 200000,
+      "chips": 0,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798113400437
     }
   },
   "used": {
