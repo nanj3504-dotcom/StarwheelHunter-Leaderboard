@@ -51,7 +51,7 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   <div class="banner">打开游戏链接游玩即可自动上榜；榜单展示<b>玩家名称</b>，后台仍按 <b>UID</b> 聚合唯一账号（新账号 UID 由账号指纹稳定生成，不再改号）；每位玩家在每个榜只保留<b>历史最高</b>一条。「赌王」统计<b>赌场累计净盈利</b>（筹码口径，含麻将胡了），输赢按真实净额累加。若新玩家还没通关，会出现在「最新 / 赌王 / 战神」；「最强玩家」只统计已通关关卡数。公开成绩实时从公共通道合并展示并约每 5 分钟落盘到 GitHub，页面每 15 秒自动刷新。</div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-board="stage">最强玩家<small>TOP HUNTER · 关卡</small></button>
-    <button class="tab" data-board="profit">赌王<small>CASINO KING · 含麻将胡了</small></button>
+    <button class="tab" data-board="profit">赌王<small>今日榜 · 每日重置 · 前50</small></button>
     <button class="tab" data-board="power">战神<small>WAR GOD · 战力</small></button>
     <button class="tab" data-board="latest">最新<small>RECENT · 最近</small></button>
   </div>
@@ -65,12 +65,12 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
   var PENALTY_OLD={'孙俊伟':1,'孙俊伟个🐔⑧':1,'孙俊伟💩':1,'孙俊伟🐔⑧':1};
   function penaltyName(e){ var seed=String((e&&(e.cid||e.n))||''), h=2166136261; for(var i=0;i<seed.length;i++){ h^=seed.charCodeAt(i); h=Math.imul(h,16777619); } return '违规昵称'+(100000+((h>>>0)%900000)); }
   function uidTxt(e){ if(e && e.n){ var n=String(e.n); if(PENALTY_OLD[n]) return penaltyName(e); return n; } return (e && typeof e.u==='number' && e.u>=0) ? ('玩家 '+e.u) : '无名猎手'; }
-  var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'CASINO KING',power:'WAR GOD'};
+  var KEY={stage:'f',profit:'p',power:'pw'}, UNIT={stage:'关卡',profit:'筹码',power:'战力'}, SUB={stage:'TOP HUNTER',profit:'今日赌场盈利 · 每日00:00重置 · 前50',power:'WAR GOD'};
   var RAW='https://raw.githubusercontent.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/main/data/leaderboard.json';
   // v81.0 紧急修复：公开页直接拉取公共通道的实时成绩并与 GitHub 历史快照合并，不再依赖每 5 分钟一次的 Actions 同步；
   // 与游戏/同步脚本共用同一份测试机器人 cid 黑名单，旧临时 UID(<100000) 不再展示为正式号。
   var TOPIC='xl6_lb_v2_r8m4t2q9w5x3', HOSTS=['https://ntfy.envs.net','https://ntfy.mzte.de'];
-  var TEST_CIDS={'c3607095c18df448484':1,'c6c84fd6f73344d8c8a':1,'cc0c10e569a7a463caa':1,'c3c829ae9ee82478a9e':1,'cce11d1b01e8c4a3395':1,'c349d36aaeaa9492c85':1,'c06887b6e6c494ef988':1,'cc3e46b63f50d4b578c':1,'ca485770d8240471faa':1,'c28b17a1b35d04a94ba':1,'caa083ee80da54c098d':1,'cd0f5b1606a70410eb4':1,'c2ddabf810dc747ac8d':1,'c7470f7fcec5f4b88ae':1,'cc7d1beea60384aa48b':1,'c12292a91d73d420ebc':1,'cc838d920154c4819b8':1,'c316952befdb1443d8a':1,'c093504cdb2764a54b1':1,'cef7469019da84834aa':1,'cf89e7dfcbd964c2697':1,'cefa4ca850cfe46d3b6':1,'c2e7a063d409b443cae':1,'c2c0e1e9ded154877b8':1,'cc68ea78df20c4611bb':1,'cbcdd034464ac4c4898':1,'cebc8bfcd2b464ad8a9':1,'cc31f167223684349b5':1,'c4435c6c6ea6b44a497':1,'c5e30ee4423ef47e2ac':1,'c18cb3e3a060249159e':1,'ce6e66f4d288b4b858a':1,'legacy:闻鸢':1,'legacy:1212':1,'legacy:无名猎手':1,'legacy:甲':1,'legacy:乙':1,'legacy:丙':1,'legacy:A':1,'legacy:B':1,'legacy:星岚':1,'legacy:夜航':1};
+  var TEST_CIDS={'c3607095c18df448484':1,'c6c84fd6f73344d8c8a':1,'cc0c10e569a7a463caa':1,'c3c829ae9ee82478a9e':1,'cce11d1b01e8c4a3395':1,'c349d36aaeaa9492c85':1,'c06887b6e6c494ef988':1,'cc3e46b63f50d4b578c':1,'ca485770d8240471faa':1,'c28b17a1b35d04a94ba':1,'caa083ee80da54c098d':1,'c2ddabf810dc747ac8d':1,'c7470f7fcec5f4b88ae':1,'cc7d1beea60384aa48b':1,'c12292a91d73d420ebc':1,'cc838d920154c4819b8':1,'c316952befdb1443d8a':1,'c093504cdb2764a54b1':1,'cef7469019da84834aa':1,'cf89e7dfcbd964c2697':1,'cefa4ca850cfe46d3b6':1,'c2e7a063d409b443cae':1,'c2c0e1e9ded154877b8':1,'cc68ea78df20c4611bb':1,'cbcdd034464ac4c4898':1,'cebc8bfcd2b464ad8a9':1,'cc31f167223684349b5':1,'c4435c6c6ea6b44a497':1,'c5e30ee4423ef47e2ac':1,'c18cb3e3a060249159e':1,'ce6e66f4d288b4b858a':1,'legacy:闻鸢':1,'legacy:1212':1,'legacy:无名猎手':1,'legacy:甲':1,'legacy:乙':1,'legacy:丙':1,'legacy:A':1,'legacy:B':1,'legacy:星岚':1,'legacy:夜航':1};
   function recSig(e){ return [e.cid||'', e.n||'', e.f|0, e.p|0, e.pw|0, e.t|0, e.w?1:0, e.d|0, e.k|0, e.ts|0].join('|'); }
   function parseLive(text){
     var out=[];
@@ -125,10 +125,11 @@ html,body{margin:0;min-height:100%;background:radial-gradient(900px 480px at 50%
     if(e.cid) return 'c:'+e.cid;
     return 'n:'+String(e.n||'');
   }
+  function bjDayStart(){ var now=new Date(); var bj=now.getTime()+8*3600*1000; var d=new Date(bj); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-8*3600*1000; }
   function rank(records,key){
-    var best={};
-    (records||[]).forEach(function(e){ if(!e) return; var v=+e[key]||0; if(v<=0) return; var pk=pkey(e), cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
-    return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0))||((typeof a.u==='number'?a.u:1e12)-(typeof b.u==='number'?b.u:1e12));}).slice(0,60);
+    var best={}; var day0=key==='p'?bjDayStart():0;
+    (records||[]).forEach(function(e){ if(!e) return; if(key==='p' && (+e.ts||0)<day0) return; var v=+e[key]||0; if(v<=0) return; var pk=pkey(e), cur=best[pk]; if(!cur || v>cur.__v || (v===cur.__v && e.ts && (!cur.ts || e.ts<cur.ts))){ var o={}; for(var k in e) o[k]=e[k]; o.__v=v; best[pk]=o; } });
+    return Object.keys(best).map(function(k){return best[k];}).sort(function(a,b){return (b.__v-a.__v)||((b.f||0)-(a.f||0))||((b.p||0)-(a.p||0))||((a.ts||0)-(b.ts||0))||((typeof a.u==='number'?a.u:1e12)-(typeof b.u==='number'?b.u:1e12));}).slice(0,key==='p'?50:60);
   }
   function players(records){
     var m={}; (records||[]).forEach(function(e){ var k=pkey(e); if(k) m[k]=1; }); return Object.keys(m).length;

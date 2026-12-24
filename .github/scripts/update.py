@@ -2,6 +2,7 @@
 # 星轮猎手 · 公开排行榜同步脚本
 # 从公共消息通道拉取全量成绩 → 过滤测试脏数据 → 归并 v2/v3 → 生成 data/leaderboard.json 供 GitHub Pages / 游戏读取
 import hashlib, json, os, re, sys, time, unicodedata, urllib.request
+from datetime import datetime, timedelta, timezone
 
 TOPIC = 'xl6_lb_v2_r8m4t2q9w5x3'
 HOSTS = ['https://ntfy.envs.net', 'https://ntfy.mzte.de']
@@ -11,8 +12,8 @@ TEST_CIDS = {
     # v74/v75 诊断脚本「诊断玩家」u=99
     'c3607095c18df448484','c6c84fd6f73344d8c8a','cc0c10e569a7a463caa','c3c829ae9ee82478a9e','cce11d1b01e8c4a3395',
     'c349d36aaeaa9492c85','c06887b6e6c494ef988','cc3e46b63f50d4b578c','ca485770d8240471faa','c28b17a1b35d04a94ba','caa083ee80da54c098d',
-    # 本地回归/改名/昵称探针误发（夜航/周润发/月见/鹿鸣/违规昵称14、违规昵称986140、毛巴鸡）
-    'cd0f5b1606a70410eb4','c2ddabf810dc747ac8d','c7470f7fcec5f4b88ae',
+    # 本地回归/改名/昵称探针误发（违规昵称986140、毛巴鸡）
+    'c2ddabf810dc747ac8d','c7470f7fcec5f4b88ae',
     # 未注册默认名「无名猎手」的自动化测试记录
     'cc7d1beea60384aa48b','c12292a91d73d420ebc','cc838d920154c4819b8','c316952befdb1443d8a','c093504cdb2764a54b1',
     'cef7469019da84834aa','cf89e7dfcbd964c2697','cefa4ca850cfe46d3b6','c2e7a063d409b443cae','c2c0e1e9ded154877b8',
@@ -23,6 +24,8 @@ TEST_CIDS = {
 }
 # 新客户端用 cid 哈希生成 [100000, 900099999] 的稳定 UID；旧客户端 max+1 产生的 15/99/100/101/102 等临时号一律作废重排
 LB_UID_MIN = 100000
+# 玩家手动申诉：真实玩家 cd0f5...（现名 夜航）被旧临时号逻辑改成 UID100，恢复为原账号 UID14（与历史 cid 同一账号）
+UID_OVERRIDES = {'cd0f5b1606a70410eb4': 14}
 TRIAL_LEN = 3
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UID_FILE = os.path.join(ROOT, 'data', 'uids.json')
@@ -267,6 +270,7 @@ def main():
         e['_legacy'] = e['n']
         legacy_names[key] = min(legacy_names.get(key, 1 << 60), e.get('ts', 0) or 0)
     byCid, legacyClaims, legacyClaimAt, nextUid = load_registry()
+    for _oc, _ou in UID_OVERRIDES.items(): byCid[_oc] = _ou
     # 3) 新版账号首次登记时可认领同名旧账号（仅一个账号可认领；只合并认领时间之前的历史记录）
     claim_recs = sorted([e for e in recs if e.get('cid') and e.get('claim')], key=lambda x: ((x.get('ts') or 0), x.get('cid') or ''))
     for e in claim_recs:
@@ -324,10 +328,17 @@ def main():
         cur = cid_latest.get(cid)
         if cur is None or (e.get('ts') or 0) >= cur[0]: cid_latest[cid] = (e.get('ts') or 0, nn)
     # 8) 输出统一带 cid / u 的记录，按 UID 去重聚合，不再按昵称合并
+    # 同一 UID 下多个 cid（如申诉合并）取该 UID 最新一条记录的名字作为账号显示名
+    uid_latest = {}
+    for cid, (ts, nn) in cid_latest.items():
+        u0 = byCid.get(cid)
+        if u0 is None: continue
+        cur0 = uid_latest.get(u0)
+        if cur0 is None or ts >= cur0[0]: uid_latest[u0] = (ts, nn)
     uniq, seen = [], set()
     for e in recs:
         cid = e['_cid']; u = int(byCid[cid])
-        n = cid_latest.get(cid, (0, e['n']))[1] or filter_name(e['n'], cid)
+        n = (uid_latest.get(u) or cid_latest.get(cid, (0, e['n'])))[1] or filter_name(e['n'], cid)
         out = {'v': 3 if e.get('v') == 3 else 2, 'n': n, 'f': int(e.get('f') or 0), 'p': int(e.get('p') or 0),
                'pw': int(e.get('pw') or 0), 't': int(e.get('t') or 0), 'w': 1 if e.get('w') else 0,
                'd': int(e.get('d') or 0), 'k': int(e.get('k') or 0), 'ts': int(e.get('ts') or 0),
@@ -336,6 +347,11 @@ def main():
         if k in seen: continue
         seen.add(k); uniq.append(out)
     uniq.sort(key=lambda e: e.get('ts', 0))
+    # 赌王榜每天 00:00（北京时间）重置，只统计当天记录并展示前 50 名
+    bj = timezone(timedelta(hours=8))
+    now_bj = datetime.now(bj)
+    day_start = int(datetime(now_bj.year, now_bj.month, now_bj.day, tzinfo=bj).timestamp() * 1000)
+    profit_daily = [e for e in uniq if (e.get('ts') or 0) >= day_start]
     data = {
         'schema': 2,
         'updatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
@@ -343,8 +359,10 @@ def main():
         'ignoreTs': sorted(IGNORE_TS),
         'count': len(uniq),
         'nextUid': nextUid,
+        'profitDay': now_bj.strftime('%Y-%m-%d'),
+        'profitDayStart': day_start,
         'uids': {k: v for k, v in sorted(byCid.items(), key=lambda kv: kv[1])},
-        'boards': {'stage': board(uniq, 'f'), 'profit': board(uniq, 'p'), 'power': board(uniq, 'pw')},
+        'boards': {'stage': board(uniq, 'f'), 'profit': board(profit_daily, 'p')[:50], 'power': board(uniq, 'pw')},
         'records': uniq[-2000:],
     }
     write_json_if_changed(os.path.join(ROOT, 'data', 'leaderboard.json'), data)
