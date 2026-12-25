@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.44.1",
-  "verNum": 824401,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.1/xinglun-hot-82.44.1.pkg",
+  "ver": "82.44.2",
+  "verNum": 824402,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.2/xinglun-hot-82.44.2.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.1/xinglun-hot-82.44.1.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.1/xinglun-hot-82.44.1.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.1/xinglun-hot-82.44.1.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.2/xinglun-hot-82.44.2.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.2/xinglun-hot-82.44.2.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.2/xinglun-hot-82.44.2.pkg"
   ],
-  "size": 12290278,
-  "sha256": "fb97ecb2f16fb3d9319331373491dc440efe6ab417639ad4931f6e3d00b4e070",
-  "notes": "v82.44.1《少林足球》换用新视频音乐音效 + 按新参考图重做界面",
+  "size": 12292761,
+  "sha256": "0c6abb22468b4ef2c459aad8f14a19b1c1fdb7a72662007708ed297e504b0bb3",
+  "notes": "v82.44.2《少林足球》盘面取消空牌：20格全为真实符号；同步重调赔付/权重/免费系数，总返奖约95.7%",
   "minShell": 82439,
-  "publishedAt": "2026-12-25T17:45:51+08:00",
-  "tag": "hot-v82.44.1",
-  "asset": "xinglun-hot-82.44.1.pkg"
+  "publishedAt": "2026-12-25T18:27:57+08:00",
+  "tag": "hot-v82.44.2",
+  "asset": "xinglun-hot-82.44.2.pkg"
 }
