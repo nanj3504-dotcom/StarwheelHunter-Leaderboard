@@ -1,13 +1,18 @@
 {
   "schema": 1,
-  "versionCode": 82438,
-  "versionName": "82.43.10",
-  "apkUrl": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.10/xinglun-hunter-82.43.10.apk",
-  "size": 10490382,
-  "sha256": "bbe1269292630de85bd9044b6b649da9314c726b6fcb34f1bf2ba16da94a0b20",
-  "notes": "v82.43.10：全自动热更新 —— 以后新版本在后台自动下载、退出游戏自动生效，不用点、不用装；只有换程序壳（赛季大版本）才需要装一次安装包。本次是新壳，需装这一次",
+  "versionCode": 82439,
+  "versionName": "82.43.14",
+  "apkUrl": "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.14/xinglun-hunter-82.43.14.apk",
+  "urls": [
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.14/xinglun-hunter-82.43.14.apk",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.14/xinglun-hunter-82.43.14.apk",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.14/xinglun-hunter-82.43.14.apk"
+  ],
+  "size": 10527246,
+  "sha256": "e52081d0edf3d2e31290062617d4b3cd210c2bf12bbaabb99b09dcc7ccd113ca",
+  "notes": "v82.43.14 新壳：修复收不到自动更新；多线路下载、断点续传、失败重试、前台定时检查、设置内更新状态与一键生效。",
   "force": false,
-  "publishedAt": "2026-12-25T11:38:11+08:00",
-  "tag": "app-v82.43.10",
-  "asset": "xinglun-hunter-82.43.10.apk"
+  "publishedAt": "2026-12-25T12:49:29+08:00",
+  "tag": "app-v82.43.14",
+  "asset": "xinglun-hunter-82.43.14.apk"
 }
