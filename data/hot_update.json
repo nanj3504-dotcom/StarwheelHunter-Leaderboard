@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.44.0",
-  "verNum": 824400,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.0/xinglun-hot-82.44.0.pkg",
+  "ver": "82.44.1",
+  "verNum": 824401,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.1/xinglun-hot-82.44.1.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.0/xinglun-hot-82.44.0.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.0/xinglun-hot-82.44.0.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.0/xinglun-hot-82.44.0.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.1/xinglun-hot-82.44.1.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.1/xinglun-hot-82.44.1.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.1/xinglun-hot-82.44.1.pkg"
   ],
-  "size": 13264124,
-  "sha256": "f4534a0fdaa32ebb24ea886fa745d23b3d36ae7f87413a5203a1c82ea2b682cb",
-  "notes": "v82.44.0 少林足球上线：5轴4行25线 · 球员符号转换 · 夺宝免费旋转5选1 · 4000倍封顶",
+  "size": 12290278,
+  "sha256": "fb97ecb2f16fb3d9319331373491dc440efe6ab417639ad4931f6e3d00b4e070",
+  "notes": "v82.44.1《少林足球》换用新视频音乐音效 + 按新参考图重做界面",
   "minShell": 82439,
-  "publishedAt": "2026-12-25T17:19:18+08:00",
-  "tag": "hot-v82.44.0",
-  "asset": "xinglun-hot-82.44.0.pkg"
+  "publishedAt": "2026-12-25T17:45:51+08:00",
+  "tag": "hot-v82.44.1",
+  "asset": "xinglun-hot-82.44.1.pkg"
 }
