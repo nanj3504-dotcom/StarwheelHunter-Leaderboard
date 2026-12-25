@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "versionCode": 82436,
-  "versionName": "82.43.6",
-  "apkUrl": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.6/xinglun-hunter-82.43.6.apk",
-  "size": 10482190,
-  "sha256": "ac4a2499d804120ae30e52358e9fd925c1db8728e2e77c257ae8814afbdfd6ea",
-  "notes": "v82.43.6：存档互通修复 —— 网页端导出存档一键下载 + 复制存档文本，APK 新增「📋 粘贴文本导入存档」；修复导入存档后重载被旧档覆盖的问题",
+  "versionCode": 82437,
+  "versionName": "82.43.7",
+  "apkUrl": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.7/xinglun-hunter-82.43.7.apk",
+  "size": 10486286,
+  "sha256": "4ca7d9c4039c365ab2fab8c0eff6cc3405c115bdd4aa26782044411485cd9de8",
+  "notes": "v82.43.7：安装包加入「内容热更新」—— 以后的小版本在游戏内直接下载并重启生效，不用再装安装包。本次是带热更能力的新壳，需要装这一次；装完后的小版本都会自动热更",
   "force": false,
-  "publishedAt": "2026-12-25T11:18:23+08:00",
-  "tag": "app-v82.43.6",
-  "asset": "xinglun-hunter-82.43.6.apk"
+  "publishedAt": "2026-12-25T11:23:22+08:00",
+  "tag": "app-v82.43.7",
+  "asset": "xinglun-hunter-82.43.7.apk"
 }
