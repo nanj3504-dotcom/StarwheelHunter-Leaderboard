@@ -4,10 +4,10 @@
   "versionName": "82.43.4",
   "apkUrl": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.4/xinglun-hunter-82.43.4.apk",
   "size": 10461710,
-  "sha256": "d4dd68bdf91bfe1fa5cd2466fa09ecce98c0697caf047a900897fefb3b2a5e72",
-  "notes": "v82.43.4 更新内容：\n· 安装包内新增「应用内检查更新」：启动自动检查，发现新版弹窗 → 一键下载 → 系统安装（下载后校验大小和 SHA-256）\n· 排行榜 / 兑换码 / 联机继续实时云同步\n· 网页版不再随每次改动同步，后续更新以安装包内更新为准",
+  "sha256": "d624753bdafb04c4dc94f80721c2b554bf8f35d0c67ca7a9a20a53fad05f6a85",
+  "notes": "v82.43.4 更新内容：\n· 安装包内新增「应用内检查更新」：启动自动检查，发现新版弹窗 → 一键下载 → 系统安装（下载后校验大小和 SHA-256，再用自带的安装包读取器交给系统安装器）\n· 排行榜 / 兑换码 / 联机继续实时云同步\n· 网页版不再随每次改动同步，后续更新以安装包内更新为准",
   "force": false,
-  "publishedAt": "2026-12-25T10:14:24+08:00",
+  "publishedAt": "2026-12-25T10:17:07+08:00",
   "tag": "app-v82.43.4",
   "asset": "xinglun-hunter-82.43.4.apk"
 }
