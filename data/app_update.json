@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "versionCode": 82439,
-  "versionName": "82.43.14",
-  "apkUrl": "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.14/xinglun-hunter-82.43.14.apk",
+  "versionCode": 82440,
+  "versionName": "82.45.0",
+  "apkUrl": "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.45.0/xinglun-hunter-82.45.0.apk",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.14/xinglun-hunter-82.43.14.apk",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.14/xinglun-hunter-82.43.14.apk",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.14/xinglun-hunter-82.43.14.apk"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.45.0/xinglun-hunter-82.45.0.apk",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.45.0/xinglun-hunter-82.45.0.apk",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.45.0/xinglun-hunter-82.45.0.apk"
   ],
-  "size": 10527246,
-  "sha256": "e52081d0edf3d2e31290062617d4b3cd210c2bf12bbaabb99b09dcc7ccd113ca",
-  "notes": "v82.43.14 新壳：修复收不到自动更新；多线路下载、断点续传、失败重试、前台定时检查、设置内更新状态与一键生效。",
+  "size": 15282702,
+  "sha256": "40b4d5030205df281c823d5402a788db36c54aede0b3ed41cd4fcbecc0219dee",
+  "notes": "v82.45.0：《少林足球》整机精品重做——3D 少林寺场景 + 5 位 3D 武僧 / 百搭 / 夺宝，全新 UI 与画风；RTP≈196%、夺宝免费触发≈3%、永无空牌；自研 27 条音效 + 少林功夫风 BGM（按钮/旋转/大牌/进宝/大赢/武僧吼声）；赌王榜改为每周一 0 点刷新。",
   "force": false,
-  "publishedAt": "2026-12-25T12:49:29+08:00",
-  "tag": "app-v82.43.14",
-  "asset": "xinglun-hunter-82.43.14.apk"
+  "publishedAt": "2026-12-25T20:12:39+08:00",
+  "tag": "app-v82.45.0",
+  "asset": "xinglun-hunter-82.45.0.apk"
 }
