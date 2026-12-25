@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "seq": 16,
-  "updatedAt": "2026-12-25T02:49:53.151Z",
+  "seq": 17,
+  "updatedAt": "2026-12-25T02:50:00.297Z",
   "maintenance": {
-    "on": true,
+    "on": false,
     "text": "服务器维护更新中，请稍后再回来。",
-    "since": 1798166969363
+    "since": 0
   },
   "notice": {
     "id": "n1798166992146",
