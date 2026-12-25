@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "ver": "82.43.10",
-  "verNum": 824310,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.10/xinglun-hot-82.43.10.pkg",
-  "size": 10021402,
-  "sha256": "a19e3ab18d58c05eb91aeac90a571020b28afa45aae2792d4283369ed6a5a47b",
-  "notes": "v82.43.10：全自动热更新 —— 后台自动下载新版本，退出游戏自动生效，下次打开就是新版（不用点、不用装）",
+  "ver": "82.43.11",
+  "verNum": 824311,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.11/xinglun-hot-82.43.11.pkg",
+  "size": 10022297,
+  "sha256": "3c5256e3a2627ab3e9091df7d1592ee63162a8a0d259ac2dc2bbcb5802e30dad",
+  "notes": "v82.43.11：支持 iOS（Safari 添加到主屏幕当 App 用）；网页版/安卓内容同步",
   "minShell": 82438,
-  "publishedAt": "2026-12-25T11:38:29+08:00",
-  "tag": "hot-v82.43.10",
-  "asset": "xinglun-hot-82.43.10.pkg"
+  "publishedAt": "2026-12-25T11:52:02+08:00",
+  "tag": "hot-v82.43.11",
+  "asset": "xinglun-hot-82.43.11.pkg"
 }
