@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "ver": "82.43.9",
-  "verNum": 824309,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.9/xinglun-hot-82.43.9.pkg",
-  "size": 10020823,
-  "sha256": "b618d85b39dba91cf673e07ee7f441be676dbd288ac867da4cd2442e3c28ec9c",
-  "notes": "v82.43.9：修复网页端→APK 粘贴导入存档校验不过（备份密钥改为跨端统一，兼容旧备份；失败会写明原因）",
-  "minShell": 82437,
-  "publishedAt": "2026-12-25T11:30:36+08:00",
-  "tag": "hot-v82.43.9",
-  "asset": "xinglun-hot-82.43.9.pkg"
+  "ver": "82.43.10",
+  "verNum": 824310,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.10/xinglun-hot-82.43.10.pkg",
+  "size": 10021402,
+  "sha256": "a19e3ab18d58c05eb91aeac90a571020b28afa45aae2792d4283369ed6a5a47b",
+  "notes": "v82.43.10：全自动热更新 —— 后台自动下载新版本，退出游戏自动生效，下次打开就是新版（不用点、不用装）",
+  "minShell": 82438,
+  "publishedAt": "2026-12-25T11:38:29+08:00",
+  "tag": "hot-v82.43.10",
+  "asset": "xinglun-hot-82.43.10.pkg"
 }
