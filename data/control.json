@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "seq": 24,
-  "updatedAt": "2026-12-25T03:17:26.285Z",
+  "seq": 25,
+  "updatedAt": "2026-12-25T03:19:11.952Z",
   "maintenance": {
     "on": false,
     "text": "服务器维护更新中，请稍后再回来。",
     "since": 0
   },
   "notice": {
-    "id": "",
-    "text": "",
-    "until": 0
+    "id": "n1798168751029",
+    "text": "下午 3 点赏金狂欢限时开启[庆祝]",
+    "until": 1798172351029
   },
   "acts": {
     "bs": {
