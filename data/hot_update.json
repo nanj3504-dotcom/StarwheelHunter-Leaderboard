@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.43.15",
-  "verNum": 824315,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.15/xinglun-hot-82.43.15.pkg",
+  "ver": "82.43.16",
+  "verNum": 824316,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.16/xinglun-hot-82.43.16.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.15/xinglun-hot-82.43.15.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.15/xinglun-hot-82.43.15.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.15/xinglun-hot-82.43.15.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.16/xinglun-hot-82.43.16.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.16/xinglun-hot-82.43.16.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.16/xinglun-hot-82.43.16.pkg"
   ],
-  "size": 10673991,
-  "sha256": "a1cd3963c5cca9f5d0a9ea9282712c20ba493934c785ffb5921aa7b1a0931fce",
-  "notes": "赏金大对决：取消子弹实体只留纸破弹孔；打开机台播开场曲+循环BGM；消牌枪声/中奖/爆奖/免费旋转音效换成参考视频真实音频。内容热更，无需重装。",
+  "size": 10727255,
+  "sha256": "6ff6c58b174f285f58ac60ec2c7036d3029a0f7b4f4c90c940e3db1328cb0067",
+  "notes": "赏金大对决：免费旋转起转倍率改回 800%（×8→…→×1024 翻倍）；消牌枪声/普通中奖/爆奖样本剥离人声只留音效。内容热更，无需重装。",
   "minShell": 82439,
-  "publishedAt": "2026-12-25T13:12:33+08:00",
-  "tag": "hot-v82.43.15",
-  "asset": "xinglun-hot-82.43.15.pkg"
+  "publishedAt": "2026-12-25T13:51:17+08:00",
+  "tag": "hot-v82.43.16",
+  "asset": "xinglun-hot-82.43.16.pkg"
 }
