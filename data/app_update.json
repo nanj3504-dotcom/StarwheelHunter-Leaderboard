@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "versionCode": 82435,
-  "versionName": "82.43.5",
-  "apkUrl": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.5/xinglun-hunter-82.43.5.apk",
-  "size": 10473998,
-  "sha256": "6a9d770cca3ef8f221f5b93a6efd50e03a936785e1467733c074b83ea990cbf9",
-  "notes": "v82.43.5 更新内容：\n· 新增远程后台控制：一键维护（所有在线玩家在 15 秒内弹出全屏维护遮罩并被强制下线，维护结束后自动恢复）\n· 新增限时活动：赏金大对决 · 免费旋转起转倍率活动（×100 / ×50 / ×20 / ×10，可设时长，到点自动结束）\n· 新增限时活动：金币狂欢 · 打怪金币 ×2 / ×3 / ×5\n· 新增全服公告：游戏内顶部金色横幅 + 弹一次提示",
+  "versionCode": 82436,
+  "versionName": "82.43.6",
+  "apkUrl": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.43.6/xinglun-hunter-82.43.6.apk",
+  "size": 10482190,
+  "sha256": "ac4a2499d804120ae30e52358e9fd925c1db8728e2e77c257ae8814afbdfd6ea",
+  "notes": "v82.43.6：存档互通修复 —— 网页端导出存档一键下载 + 复制存档文本，APK 新增「📋 粘贴文本导入存档」；修复导入存档后重载被旧档覆盖的问题",
   "force": false,
-  "publishedAt": "2026-12-25T10:52:28+08:00",
-  "tag": "app-v82.43.5",
-  "asset": "xinglun-hunter-82.43.5.apk"
+  "publishedAt": "2026-12-25T11:18:23+08:00",
+  "tag": "app-v82.43.6",
+  "asset": "xinglun-hunter-82.43.6.apk"
 }
