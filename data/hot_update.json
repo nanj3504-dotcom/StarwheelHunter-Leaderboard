@@ -1,13 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.43.13",
-  "verNum": 824313,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.13/xinglun-hot-82.43.13.pkg",
-  "size": 10052178,
-  "sha256": "07b80e44e132ef2088309337ba1f33ea189c1e89f096c12fbdf5a673bffae3db",
-  "notes": "v82.43.13：赏金大对决打磨 —— 每张消牌卡牌都挨5发小子弹、真实纸破小弹孔；BGM改为西部大战前夕紧张对峙风",
-  "minShell": 82438,
-  "publishedAt": "2026-12-25T12:23:35+08:00",
-  "tag": "hot-v82.43.13",
-  "asset": "xinglun-hot-82.43.13.pkg"
+  "ver": "82.43.14",
+  "verNum": 824314,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.14/xinglun-hot-82.43.14.pkg",
+  "urls": [
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.14/xinglun-hot-82.43.14.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.14/xinglun-hot-82.43.14.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.14/xinglun-hot-82.43.14.pkg"
+  ],
+  "size": 10056770,
+  "sha256": "738702ba309937f5bfb0943aa19fd0ffaf87a79e092969763230c00bbf58852d",
+  "notes": "安卓更新通道加固：国内镜像+断点续传+自动重试，设置内可看进度/立即生效；本次为底层升级，旧版需手动装一次新包。",
+  "minShell": 82439,
+  "publishedAt": "2026-12-25T12:42:54+08:00",
+  "tag": "hot-v82.43.14",
+  "asset": "xinglun-hot-82.43.14.pkg"
 }
