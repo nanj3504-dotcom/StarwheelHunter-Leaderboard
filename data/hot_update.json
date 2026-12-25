@@ -9,10 +9,10 @@
     "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg"
   ],
   "size": 14810308,
-  "sha256": "48696c80e9c70579ed1807de11fe2df7c49b87a142238c353e96217f318503cb",
-  "notes": "v82.45.0：《少林足球》整机精品重做（3D 少林寺+3D 武僧、196% 返奖、3% 免费、永无空牌、自研 27 条音效+BGM）+ 赌王榜改为每周一 0 点刷新",
-  "minShell": 82439,
-  "publishedAt": "2026-12-25T19:46:36+08:00",
+  "sha256": "1cef516764dc736165dc5a205aa5cd259d722c167aba5c9f6ad394b48d49b887",
+  "notes": "v82.45.0：《少林足球》整机精品重做（3D 少林寺+3D 武僧、RTP≈196%、免费≈3%、永无空牌、自研 27 音效+双 BGM）+ 赌王榜每周一 0 点刷新（新壳 82440 对应热更包）",
+  "minShell": 82440,
+  "publishedAt": "2026-12-25T20:17:27+08:00",
   "tag": "hot-v82.45.0",
   "asset": "xinglun-hot-82.45.0.pkg"
 }
