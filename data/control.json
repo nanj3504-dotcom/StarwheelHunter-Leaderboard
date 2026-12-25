@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "seq": 32,
-  "updatedAt": "2026-12-25T06:00:27.518Z",
+  "seq": 33,
+  "updatedAt": "2026-12-25T06:00:54.268Z",
   "maintenance": {
     "on": false,
     "text": "服务器维护更新中，请稍后再回来。",
@@ -15,9 +15,9 @@
   "acts": {
     "bs": {
       "on": true,
-      "mult": 10,
-      "startAt": 1798176914624,
-      "endAt": 1798177514624
+      "mult": 100,
+      "startAt": 1798178443724,
+      "endAt": 1798179043724
     },
     "coin": {
       "on": false,
