@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.43.20",
-  "verNum": 824320,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.20/xinglun-hot-82.43.20.pkg",
+  "ver": "82.43.21",
+  "verNum": 824321,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.21/xinglun-hot-82.43.21.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.20/xinglun-hot-82.43.20.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.20/xinglun-hot-82.43.20.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.20/xinglun-hot-82.43.20.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.21/xinglun-hot-82.43.21.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.21/xinglun-hot-82.43.21.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.21/xinglun-hot-82.43.21.pkg"
   ],
-  "size": 10628703,
-  "sha256": "e9a0e6b442afc7586ca34e6f1bb32fd8f4e2fe09054fab65c2aabe2aabf749de",
-  "notes": "v82.43.20 大额筹码显示加固（去掉 32 位截断，1亿~100亿正常显示）",
+  "size": 10642879,
+  "sha256": "11d2fbf8eb79856802868878a620a78343339f3286d804e5dc2d4dbb85d4ae11",
+  "notes": "v82.43.21 福布斯前三名头顶专属等级角标：君临天下(彩金超大+翅膀+皇冠)/富可敌国(黑金+翅膀)/富占一方(紫金+翅膀)，4-10名保留大富豪金标",
   "minShell": 82439,
-  "publishedAt": "2026-12-25T16:05:14+08:00",
-  "tag": "hot-v82.43.20",
-  "asset": "xinglun-hot-82.43.20.pkg"
+  "publishedAt": "2026-12-25T16:36:38+08:00",
+  "tag": "hot-v82.43.21",
+  "asset": "xinglun-hot-82.43.21.pkg"
 }
