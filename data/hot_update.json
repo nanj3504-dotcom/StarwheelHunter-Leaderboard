@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.43.19",
-  "verNum": 824319,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.19/xinglun-hot-82.43.19.pkg",
+  "ver": "82.43.20",
+  "verNum": 824320,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.20/xinglun-hot-82.43.20.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.19/xinglun-hot-82.43.19.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.19/xinglun-hot-82.43.19.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.19/xinglun-hot-82.43.19.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.20/xinglun-hot-82.43.20.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.20/xinglun-hot-82.43.20.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.20/xinglun-hot-82.43.20.pkg"
   ],
-  "size": 10627814,
-  "sha256": "7cb1d4ccad3a7a855f35ecbf962be8d8d2ecb2bb50c66b48745b0e7b33a563e2",
-  "notes": "v82.43.19 赏金大对决爆奖/子弹全面流畅化（Canvas 特效层）+ 筹码上限提至100亿 + 新增 1亿/2亿/12亿 全服唯一筹码兑换码",
+  "size": 10628703,
+  "sha256": "e9a0e6b442afc7586ca34e6f1bb32fd8f4e2fe09054fab65c2aabe2aabf749de",
+  "notes": "v82.43.20 大额筹码显示加固（去掉 32 位截断，1亿~100亿正常显示）",
   "minShell": 82439,
-  "publishedAt": "2026-12-25T14:38:06+08:00",
-  "tag": "hot-v82.43.19",
-  "asset": "xinglun-hot-82.43.19.pkg"
+  "publishedAt": "2026-12-25T16:05:14+08:00",
+  "tag": "hot-v82.43.20",
+  "asset": "xinglun-hot-82.43.20.pkg"
 }
