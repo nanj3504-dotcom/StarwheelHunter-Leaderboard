@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.44.2",
-  "verNum": 824402,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.2/xinglun-hot-82.44.2.pkg",
+  "ver": "82.45.0",
+  "verNum": 824500,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.2/xinglun-hot-82.44.2.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.2/xinglun-hot-82.44.2.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.2/xinglun-hot-82.44.2.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg"
   ],
-  "size": 12292761,
-  "sha256": "0c6abb22468b4ef2c459aad8f14a19b1c1fdb7a72662007708ed297e504b0bb3",
-  "notes": "v82.44.2《少林足球》盘面取消空牌：20格全为真实符号；同步重调赔付/权重/免费系数，总返奖约95.7%",
+  "size": 14810308,
+  "sha256": "48696c80e9c70579ed1807de11fe2df7c49b87a142238c353e96217f318503cb",
+  "notes": "v82.45.0：《少林足球》整机精品重做（3D 少林寺+3D 武僧、196% 返奖、3% 免费、永无空牌、自研 27 条音效+BGM）+ 赌王榜改为每周一 0 点刷新",
   "minShell": 82439,
-  "publishedAt": "2026-12-25T18:27:57+08:00",
-  "tag": "hot-v82.44.2",
-  "asset": "xinglun-hot-82.44.2.pkg"
+  "publishedAt": "2026-12-25T19:46:36+08:00",
+  "tag": "hot-v82.45.0",
+  "asset": "xinglun-hot-82.45.0.pkg"
 }
