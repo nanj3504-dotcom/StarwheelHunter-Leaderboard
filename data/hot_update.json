@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "ver": "82.43.11",
-  "verNum": 824311,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.11/xinglun-hot-82.43.11.pkg",
-  "size": 10022297,
-  "sha256": "3c5256e3a2627ab3e9091df7d1592ee63162a8a0d259ac2dc2bbcb5802e30dad",
-  "notes": "v82.43.11：支持 iOS（Safari 添加到主屏幕当 App 用）；网页版/安卓内容同步",
+  "ver": "82.43.12",
+  "verNum": 824312,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.12/xinglun-hot-82.43.12.pkg",
+  "size": 10044071,
+  "sha256": "cdc633acf9d18fefd5de0024fb526ec92005904306f1e4420f8f0e117c0c54d4",
+  "notes": "v82.43.12：赏金大对决五子弹消牌+卡通西部枪声、西部牛仔对决BGM、倍率链取消×128软锁直冲×1024、免费旋转起转250%",
   "minShell": 82438,
-  "publishedAt": "2026-12-25T11:52:02+08:00",
-  "tag": "hot-v82.43.11",
-  "asset": "xinglun-hot-82.43.11.pkg"
+  "publishedAt": "2026-12-25T12:09:56+08:00",
+  "tag": "hot-v82.43.12",
+  "asset": "xinglun-hot-82.43.12.pkg"
 }
