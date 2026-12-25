@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.43.21",
-  "verNum": 824321,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.21/xinglun-hot-82.43.21.pkg",
+  "ver": "82.44.0",
+  "verNum": 824400,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.0/xinglun-hot-82.44.0.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.21/xinglun-hot-82.43.21.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.21/xinglun-hot-82.43.21.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.43.21/xinglun-hot-82.43.21.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.0/xinglun-hot-82.44.0.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.0/xinglun-hot-82.44.0.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.44.0/xinglun-hot-82.44.0.pkg"
   ],
-  "size": 10642879,
-  "sha256": "11d2fbf8eb79856802868878a620a78343339f3286d804e5dc2d4dbb85d4ae11",
-  "notes": "v82.43.21 福布斯前三名头顶专属等级角标：君临天下(彩金超大+翅膀+皇冠)/富可敌国(黑金+翅膀)/富占一方(紫金+翅膀)，4-10名保留大富豪金标",
+  "size": 13264124,
+  "sha256": "f4534a0fdaa32ebb24ea886fa745d23b3d36ae7f87413a5203a1c82ea2b682cb",
+  "notes": "v82.44.0 少林足球上线：5轴4行25线 · 球员符号转换 · 夺宝免费旋转5选1 · 4000倍封顶",
   "minShell": 82439,
-  "publishedAt": "2026-12-25T16:36:38+08:00",
-  "tag": "hot-v82.43.21",
-  "asset": "xinglun-hot-82.43.21.pkg"
+  "publishedAt": "2026-12-25T17:19:18+08:00",
+  "tag": "hot-v82.44.0",
+  "asset": "xinglun-hot-82.44.0.pkg"
 }
