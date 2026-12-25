@@ -205,22 +205,22 @@ def board(records, key):
     arr.sort(key=lambda e: (-e.get(key, 0), -e.get('f', 0), -e.get('p', 0), e.get('ts', 0), e.get('u', 999999999)))
     return arr[:60]
 
-def daily_profit_board(records, day_str, day_start):
-    """赌王·今日：新客户端按 pd 当日的 dp 最新值聚合；旧客户端回退到当天 ts 内的历史最高 p。"""
+def weekly_profit_board(records, week_start_str, week_end_str, week_start_ms):
+    """赌王·本周（v82.45 起每周一 00:00 北京时间重置）：新客户端按 pd 落在本周一~周日区间的 dp 最新值聚合；旧客户端回退到本周内 ts 的历史最高 p。"""
     groups = {}
     for e in records:
         ts = int(e.get('ts') or 0)
         pd = str(e.get('pd') or '').strip()
         pd_valid = bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', pd))
-        has_pd = pd_valid and pd == day_str
+        has_pd = pd_valid and (week_start_str <= pd <= week_end_str)
         if has_pd:
             try: v = int(e.get('dp') or 0)
             except Exception: v = 0
         elif pd_valid:
-            # 新客户端的跨日旧记录：即使上传时间在今天，也不能拿历史最高 p 冒充今日净盈利
+            # 新客户端的跨周旧记录：即使上传时间在本周，也不能拿历史最高 p 冒充本周净盈利
             continue
         else:
-            if ts < day_start: continue
+            if ts < week_start_ms: continue
             v = max(0, int(e.get('p') or 0))
         k = rec_uid_key(e)
         cur = groups.get(k)
@@ -240,7 +240,7 @@ def daily_profit_board(records, day_str, day_start):
         e = dict(g['raw'])
         e['p'] = max(0, int(g['v']))
         if g.get('selected_pd'):
-            e['dp'] = int(g['v']); e['pd'] = day_str
+            e['dp'] = int(g['v']); e['pd'] = week_start_str
         else:
             e['dp'] = None; e['pd'] = ''
         e['ts'] = int(g['ts'] or e.get('ts') or 0)
@@ -551,11 +551,14 @@ def main():
         if k in seen: continue
         seen.add(k); uniq.append(out)
     uniq.sort(key=lambda e: e.get('ts', 0))
-    # 赌王榜每天 00:00（北京时间）重置，只统计当天记录并展示前 50 名
+    # v82.45：赌王榜改为每周一 00:00（北京时间）重置，统计本周一~周日的记录并展示前 50 名
     bj = timezone(timedelta(hours=8))
     now_bj = datetime.now(bj)
-    day_start = int(datetime(now_bj.year, now_bj.month, now_bj.day, tzinfo=bj).timestamp() * 1000)
-    profit_board = daily_profit_board(uniq, now_bj.strftime('%Y-%m-%d'), day_start)
+    week_mon = (now_bj - timedelta(days=now_bj.weekday())).date()
+    week_end = week_mon + timedelta(days=6)
+    week_start = datetime(week_mon.year, week_mon.month, week_mon.day, tzinfo=bj)
+    week_start_ms = int(week_start.timestamp() * 1000)
+    profit_board = weekly_profit_board(uniq, week_mon.strftime('%Y-%m-%d'), week_end.strftime('%Y-%m-%d'), week_start_ms)
     forbes = forbes_board(uniq)
     data = {
         'schema': 2,
@@ -564,8 +567,9 @@ def main():
         'ignoreTs': sorted(IGNORE_TS),
         'count': len(uniq),
         'nextUid': nextUid,
-        'profitDay': now_bj.strftime('%Y-%m-%d'),
-        'profitDayStart': day_start,
+        'profitDay': week_mon.strftime('%Y-%m-%d'),
+        'profitDayStart': week_start_ms,
+        'profitWeek': {'start': week_mon.strftime('%Y-%m-%d'), 'end': week_end.strftime('%Y-%m-%d')},
         'uids': {k: v for k, v in sorted(byCid.items(), key=lambda kv: kv[1])},
         'boards': {'stage': board(uniq, 'f'), 'profit': profit_board, 'power': board(uniq, 'pw'), 'forbes': forbes},
         'records': uniq[-2000:],
