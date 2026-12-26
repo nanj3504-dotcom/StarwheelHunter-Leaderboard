@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.45.0",
-  "verNum": 824500,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg",
+  "ver": "82.45.1",
+  "verNum": 824501,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.1/xinglun-hot-82.45.1.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.0/xinglun-hot-82.45.0.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.1/xinglun-hot-82.45.1.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.1/xinglun-hot-82.45.1.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.1/xinglun-hot-82.45.1.pkg"
   ],
-  "size": 14810308,
-  "sha256": "1cef516764dc736165dc5a205aa5cd259d722c167aba5c9f6ad394b48d49b887",
-  "notes": "v82.45.0：《少林足球》整机精品重做（3D 少林寺+3D 武僧、RTP≈196%、免费≈3%、永无空牌、自研 27 音效+双 BGM）+ 赌王榜每周一 0 点刷新（新壳 82440 对应热更包）",
+  "size": 14816386,
+  "sha256": "c8f40e962e5d59fdb76ade27bc24d825638d5b33b827d96ed0004b820e41857a",
+  "notes": "v82.45.1：《少林足球》球员转换修复——第 3 列四个和尚一样就立即变身（不限条件：基础/转换中/免费/同盘夺宝都触发；同盘夺宝不再吞转换次数；当盘按转换后盘面结算，RTP 约 305%）",
   "minShell": 82440,
-  "publishedAt": "2026-12-25T20:17:27+08:00",
-  "tag": "hot-v82.45.0",
-  "asset": "xinglun-hot-82.45.0.pkg"
+  "publishedAt": "2026-12-26T13:36:13+08:00",
+  "tag": "hot-v82.45.1",
+  "asset": "xinglun-hot-82.45.1.pkg"
 }
