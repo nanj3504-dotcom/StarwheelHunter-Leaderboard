@@ -9,10 +9,10 @@
     "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/app-v82.45.3/xinglun-hunter-82.45.3.apk"
   ],
   "size": 15299086,
-  "sha256": "661167aa2762804b452c179de8826d8c0a8d0dd5fec382825e9916bfb7c1b25b",
-  "notes": "v82.45.3 冷更：整包下载进度/失败原因/重试/手动下载可见，修复旧版只提示已弹窗却收不到安装包的问题；覆盖安装保留存档。",
+  "sha256": "5009618b744bee825c10a878a22d5972b5074b4cc568ba045188c3fec46089f7",
+  "notes": "v82.45.3 冷更：整包下载进度/失败原因/重试/多线路手动下载可见，修复旧版只提示已弹窗却收不到安装包的问题；覆盖安装保留存档。",
   "force": false,
-  "publishedAt": "2026-12-27T03:40:49+08:00",
+  "publishedAt": "2026-12-27T03:42:55+08:00",
   "tag": "app-v82.45.3",
   "asset": "xinglun-hunter-82.45.3.apk"
 }
