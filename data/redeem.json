@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-26T15:39:38.714Z",
+  "updatedAt": "2026-12-26T16:03:41.918Z",
   "codes": {
     "XL6-P9ND-JZLA": {
       "title": "全服事故补偿",
@@ -333,6 +333,66 @@
       "maxUses": 1,
       "expiresAt": 0,
       "createdAt": 1798299578714
+    },
+    "XL6-NPLV-YBXG": {
+      "title": "全服福利",
+      "note": "",
+      "gold": 0,
+      "chips": 10000000,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798301021918
+    },
+    "XL6-REJR-7DLR": {
+      "title": "全服福利",
+      "note": "",
+      "gold": 0,
+      "chips": 10000000,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798301021918
+    },
+    "XL6-VMMM-L9JD": {
+      "title": "全服福利",
+      "note": "",
+      "gold": 0,
+      "chips": 10000000,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798301021918
+    },
+    "XL6-9UXS-NQS5": {
+      "title": "全服福利",
+      "note": "",
+      "gold": 0,
+      "chips": 10000000,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798301021918
+    },
+    "XL6-747G-L8ZG": {
+      "title": "全服福利",
+      "note": "",
+      "gold": 0,
+      "chips": 10000000,
+      "shards": 0,
+      "talis": 0,
+      "uids": [],
+      "maxUses": 1,
+      "expiresAt": 0,
+      "createdAt": 1798301021918
     }
   },
   "used": {
@@ -479,6 +539,26 @@
       "count": 1
     },
     "XL6-LU2Z-5RZG": {
+      "accounts": [],
+      "count": 0
+    },
+    "XL6-NPLV-YBXG": {
+      "accounts": [],
+      "count": 0
+    },
+    "XL6-REJR-7DLR": {
+      "accounts": [],
+      "count": 0
+    },
+    "XL6-VMMM-L9JD": {
+      "accounts": [],
+      "count": 0
+    },
+    "XL6-9UXS-NQS5": {
+      "accounts": [],
+      "count": 0
+    },
+    "XL6-747G-L8ZG": {
       "accounts": [],
       "count": 0
     }
