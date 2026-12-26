@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "ver": "82.45.1",
-  "verNum": 824501,
-  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.1/xinglun-hot-82.45.1.pkg",
+  "ver": "82.45.2",
+  "verNum": 824502,
+  "url": "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.2/xinglun-hot-82.45.2.pkg",
   "urls": [
-    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.1/xinglun-hot-82.45.1.pkg",
-    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.1/xinglun-hot-82.45.1.pkg",
-    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.1/xinglun-hot-82.45.1.pkg"
+    "https://ghproxy.net/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.2/xinglun-hot-82.45.2.pkg",
+    "https://gh-proxy.com/https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.2/xinglun-hot-82.45.2.pkg",
+    "https://github.com/nanj3504-dotcom/StarwheelHunter-Leaderboard/releases/download/hot-v82.45.2/xinglun-hot-82.45.2.pkg"
   ],
-  "size": 14816386,
-  "sha256": "c8f40e962e5d59fdb76ade27bc24d825638d5b33b827d96ed0004b820e41857a",
-  "notes": "v82.45.1：《少林足球》球员转换修复——第 3 列四个和尚一样就立即变身（不限条件：基础/转换中/免费/同盘夺宝都触发；同盘夺宝不再吞转换次数；当盘按转换后盘面结算，RTP 约 305%）",
+  "size": 14817696,
+  "sha256": "66fe868deea6e34f3c796077141121772dabf12f2d9564cb4d561904f7217c55",
+  "notes": "v82.45.2 兑换码修复：新增 jsDelivr 镜像并多线路并行拉取（raw/Pages/jsDelivr×2/api），兑换码与榜单/UID 在 GitHub 直连被墙时也能加载；抢锁通道加超时；失败提示区分数据拉取失败与通道失败",
   "minShell": 82440,
-  "publishedAt": "2026-12-26T13:36:13+08:00",
-  "tag": "hot-v82.45.1",
-  "asset": "xinglun-hot-82.45.1.pkg"
+  "publishedAt": "2026-12-26T14:47:10+08:00",
+  "tag": "hot-v82.45.2",
+  "asset": "xinglun-hot-82.45.2.pkg"
 }
