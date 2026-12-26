@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "seq": 38,
-  "updatedAt": "2026-12-25T14:55:47.384Z",
+  "seq": 39,
+  "updatedAt": "2026-12-26T08:26:48.674Z",
   "maintenance": {
     "on": false,
     "text": "服务器维护更新中，请稍后再回来。",
@@ -14,7 +14,7 @@
   },
   "acts": {
     "bs": {
-      "on": true,
+      "on": false,
       "mult": 10,
       "startAt": 1798210529469,
       "endAt": 0
