@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "seq": 1798823792612,
-  "updatedAt": "2027-01-01T17:16:32.612Z",
+  "seq": 1798905390203,
+  "updatedAt": "2027-01-02T15:56:30.203Z",
   "maintenance": {
     "on": false,
     "onlyOld": false,
@@ -27,14 +27,14 @@
       "endAt": 0
     },
     "soccer": {
-      "on": true,
+      "on": false,
       "mul": 1000,
-      "startAt": 1798823205937,
+      "startAt": 0,
       "endAt": 0
     }
   },
   "redeem": {
-    "at": 1798823787917,
-    "n": 60
+    "at": 0,
+    "n": 58
   }
 }
